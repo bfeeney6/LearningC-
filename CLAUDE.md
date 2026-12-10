@@ -37,6 +37,33 @@ There is no test project yet.
 
 `Practice/bin` and `Practice/obj` are build output and can be ignored/regenerated with `dotnet build`.
 
+## Syncing between PC and phone
+
+The repo lives on GitHub (`origin`, branch `main`). Work happens on both the PC and the phone.
+
+- **Start of every session:** `git pull` so you're on the latest work.
+- **End of every session (wrap-up):** commit and push to `main`. If pushing to `main` is blocked,
+  push the session branch, then merge it into `main` and push that.
+- Commit messages: short, e.g. `Item 25 Step A: Points.cs`.
+
+## Phone sessions (Claude app / cloud)
+
+Detect: env var `CLAUDE_CODE_REMOTE=true`. The user is on a phone, often for 5–15 minutes.
+There is **no auto-memory** here; the repo is the only memory. Where we are lives in
+`curriculum_progress.txt` and `.docs/current-step.md`.
+
+- **Replies must fit a phone screen:** max ~8 short lines. No tables. Small code blocks only.
+- **The user types code in chat.** Put it into the file *exactly as typed*, even with mistakes,
+  then build/run and show the output or error. Then explain, per the teach skill. Don't fix it for them.
+- **Small steps.** One step of `.docs/current-step.md` per session is fine. Split big steps.
+- **Phone-friendly extras** if the user wants a break from typing code:
+  - "Quiz me": 3 quick questions on already-taught topics (one at a time).
+  - "Predict the output": show 5–10 lines of code, the user guesses, then run it.
+- `.NET 10` is installed by `.claude/hooks/setup-dotnet.sh`. If `dotnet` isn't found, say so in one
+  line and switch to quiz/predict mode instead.
+- **Wrap-up:** also add a line to the session file saying it was a phone session,
+  and put the "where we are / what's next" line there instead of auto-memory. Then commit and push.
+
 ## Session docs
 
 At the end of each session, write a summary file to `.docs/sessions/YYYY-MM-DD.md` covering what
