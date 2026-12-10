@@ -1,0 +1,4 @@
+ so i want to learn c# step by step every time i learn something new i
+  want to practice what i have learned and try not to incorporate more
+  than 1 new concept whenever i learn something new. Assuming i know
+  nothing to start with.

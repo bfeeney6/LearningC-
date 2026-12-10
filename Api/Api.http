@@ -1,0 +1,146 @@
+@Api_HostAddress = http://localhost:5013
+
+GET {{Api_HostAddress}}/books/
+Accept: application/json
+
+###
+POST {{Api_HostAddress}}/books
+Content-Type: application/json
+
+ { "title": "the lion", 
+ "author":"JK R",
+ "pages":47}
+###
+GET {{Api_HostAddress}}/books/2
+
+###
+POST {{Api_HostAddress}}/books
+Content-Type: application/json
+
+{ "title": "", "author": "someone", "pages": 10 }
+
+###
+POST {{Api_HostAddress}}/books
+Content-Type: application/json
+
+{ "title": "a book", "pages": 10 }
+
+###
+POST {{Api_HostAddress}}/books
+Content-Type: application/json
+
+{ "title": "a book", "author": "someone", "pages":-5 }
+###
+POST {{Api_HostAddress}}/books
+Content-Type: application/json
+
+{ "title": "", "pages": -5 }
+###
+PUT {{Api_HostAddress}}/books/1
+Content-Type:application/json
+
+{"title":"the man(revisited)", "author":"new", "pages":34}
+###
+DELETE {{Api_HostAddress}}/books/23
+
+###
+POST {{Api_HostAddress}}/books
+Content-Type: application/json
+
+{ "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "author": "someone", "pages": 10 }
+###
+POST {{Api_HostAddress}}/authors
+Content-Type: application/json
+{"name":"cs lewis"}
+###
+PUT {{Api_HostAddress}}/books/2
+Content-Type:application/json
+ {"title": "the lion", "pages": 201, "authorId": 1}
+###
+POST {{Api_HostAddress}}/books
+Content-Type: application/json
+
+{ "title": "throwaway", "pages": 100 }
+###
+POST https://localhost:7230/books
+Content-Type: application/json
+
+{"id": 2, "title": "sneaky", "pages": 50}
+###
+POST https://localhost:7230/books
+Content-Type: application/json
+
+{"id": 2, "title": "sneaky", "pages":50}
+
+###
+POST https://localhost:7230/books
+Content-Type: application/json
+
+{"title": "", "pages": 50}
+
+###
+POST https://localhost:7230/books
+Content-Type: application/json
+ {"title": "with author", "pages": 50,"authorId":1}
+
+###
+DELETE {{Api_HostAddress}}/books/6
+###
+DELETE {{Api_HostAddress}}/books/7
+###
+DELETE {{Api_HostAddress}}/books/23
+
+###
+POST https://localhost:7230/books
+Content-Type: application/json
+ {"title": "dto test", "pages": 50, "authorId": 1}
+###
+POST https://localhost:7230/books
+Content-Type: application/json
+ {"title": "dto test", "pages": 50}
+###
+POST {{Api_HostAddress}}/authors
+Content-Type: application/json
+ {"id": 1, "name": "test author"}
+###
+POST {{Api_HostAddress}}/authors
+Content-Type: application/json
+ { "name": ""}
+###
+ POST https://localhost:7230/books
+Content-Type: application/json
+{ "title": "error test", "pages": 50, "authorId": 99 }
+###
+POST https://localhost:7230/books
+Content-Type: application/json
+{ "title": "error test", "pages": 50, "authorId": 1 }
+###
+POST https://localhost:7230/books
+Content-Type: application/json
+{ "title": "error test", "pages": 50}
+###
+PUT {{Api_HostAddress}}/books/2
+Content-Type:application/json
+ {"title": "the lion", "pages": 201, "authorId": 99}
+###
+PUT {{Api_HostAddress}}/books/2
+Content-Type:application/json
+ {"title": "the lion", "pages": 201, "authorId": 1}
+###
+PUT {{Api_HostAddress}}/books/2
+Content-Type:application/json
+ {"title": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt", "pages": 201, "authorId": 1}
+
+###
+POST https://localhost:7230/books
+Content-Type: application/json
+{ "title": "error test", "pages": 50}
+###
+GET https://localhost:7230/books/2/reviews
+Content-Type: application/json
+###
+POST https://localhost:7230/books/2/reviews
+Content-Type: application/json
+Authorization: Bearer <YourTokenHere>
+
+{ "rating": 5, "comment": "it was good" }

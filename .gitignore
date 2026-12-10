@@ -1,0 +1,17 @@
+# Build output
+bin/
+obj/
+
+# Visual Studio / IDE
+.vs/
+*.user
+*.suo
+.vscode/
+.idea/
+
+# Local Claude settings
+.claude/settings.local.json
+
+# Local databases
+*.db
+*.sqlite

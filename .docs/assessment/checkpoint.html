@@ -1,0 +1,416 @@
+<title>C# &amp; API Checkpoint</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: a single exam-paper column; sticky status strip with progress + timer; results card appears above the paper after marking */
+:root {
+  --bg: #f3f5f9; --paper: #ffffff; --ink: #18202c; --muted: #5a6677; --line: #dce2ea;
+  --accent: #2a49d0; --accent-soft: #e6ebfb; --ok: #1d8049; --ok-soft: #e3f3ea;
+  --bad: #bd352d; --bad-soft: #fbe7e5; --code-bg: #eef1f6;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e131a; --paper: #151c26; --ink: #e5eaf1; --muted: #97a2b2; --line: #273141;
+  --accent: #8199ff; --accent-soft: #1f2a4a; --ok: #52c487; --ok-soft: #14301f;
+  --bad: #f07a71; --bad-soft: #3a1b19; --code-bg: #1b2431; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0e131a; --paper: #151c26; --ink: #e5eaf1; --muted: #97a2b2; --line: #273141;
+  --accent: #8199ff; --accent-soft: #1f2a4a; --ok: #52c487; --ok-soft: #14301f;
+  --bad: #f07a71; --bad-soft: #3a1b19; --code-bg: #1b2431; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+.wrap { max-width: 820px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 64px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; }
+h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 21px; font-weight: 600; }
+h3 { font-size: 16px; font-weight: 600; }
+code { font-family: var(--f-mono); font-size: 0.88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+
+header.top { display: grid; gap: 10px; margin-bottom: 18px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: 14px; }
+.meta b { color: var(--ink); font-weight: 600; }
+
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.tab { font: 600 14px var(--f-body); color: var(--muted); background: none; border: 0; padding: 10px 14px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.tab:focus-visible, button:focus-visible, label.opt:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.strip { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; gap: 14px; margin-bottom: 20px; flex-wrap: wrap; }
+.bar { flex: 1 1 160px; height: 6px; background: var(--code-bg); border-radius: 99px; overflow: hidden; min-width: 0; }
+.bar > span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+.stat { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.stat b { color: var(--ink); }
+
+.section-head { display: grid; gap: 4px; margin: 34px 0 14px; }
+.section-head:first-of-type { margin-top: 0; }
+.section-head p { margin: 0; color: var(--muted); font-size: 14px; }
+
+.q { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 12px; display: grid; gap: 10px; min-width: 0; }
+.q-top { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.qnum { font-family: var(--f-mono); font-size: 12px; color: var(--accent); font-weight: 500; }
+.topic { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+.prompt { margin: 0; font-weight: 500; }
+pre { margin: 0; background: var(--code-bg); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font: 13px/1.6 var(--f-mono); color: var(--ink); }
+.opts { display: grid; gap: 6px; }
+label.opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; min-width: 0; }
+label.opt:hover { border-color: var(--accent); }
+label.opt input { margin: 3px 0 0; accent-color: var(--accent); flex: none; }
+label.opt span { min-width: 0; overflow-wrap: anywhere; }
+label.opt.picked { border-color: var(--accent); background: var(--accent-soft); }
+.marked label.opt { cursor: default; }
+.marked label.opt:hover { border-color: var(--line); }
+label.opt.right { border-color: var(--ok); background: var(--ok-soft); }
+label.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.verdict { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; margin-left: auto; }
+.verdict.ok { color: var(--ok); background: var(--ok-soft); }
+.verdict.bad { color: var(--bad); background: var(--bad-soft); }
+.why { margin: 0; font-size: 14px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; }
+
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 22px; }
+.btn { font: 600 14px var(--f-body); border-radius: 8px; padding: 10px 18px; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--paper); }
+.btn.ghost { background: transparent; color: var(--accent); }
+.warn { color: var(--bad); font-size: 14px; margin: 0; }
+
+.results { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 22px; display: grid; gap: 16px; }
+.score { display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; }
+.score .big { font-family: var(--f-display); font-size: 44px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.score .band { font-weight: 600; }
+.topics { display: grid; gap: 8px; }
+.trow { display: grid; grid-template-columns: minmax(0, 190px) 1fr 52px; gap: 10px; align-items: center; font-size: 14px; }
+.trow .tbar { height: 8px; background: var(--code-bg); border-radius: 99px; overflow: hidden; }
+.trow .tbar span { display: block; height: 100%; }
+.trow .tval { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.copybox { width: 100%; min-height: 70px; font: 12px var(--f-mono); background: var(--code-bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px; resize: vertical; }
+
+.brief { display: grid; gap: 14px; }
+.brief .card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 10px; min-width: 0; }
+.brief ol, .brief ul { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.brief p { margin: 0; }
+.tbl { overflow-x: auto; }
+.tbl table { border-collapse: collapse; font-size: 14px; }
+.tbl th, .tbl td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; }
+.tbl td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .trow { grid-template-columns: 1fr 44px; } .trow .tbar { grid-column: 1 / -1; order: 3; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: reduce) { .bar > span { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">End of Stage B checkpoint · 16 Nov 2026</div>
+    <h1>C# &amp; API Checkpoint</h1>
+    <div class="meta">
+      <span><b>Part 1</b> 62 questions · about 50 min</span>
+      <span><b>Part 2</b> practical · about 70 min</span>
+      <span>Topics 1–80</span>
+      <span>Your answers save as you go, so you can close the page and come back.</span>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-quiz" aria-selected="true">Part 1 · Quiz</button>
+    <button class="tab" role="tab" id="tab-prac" aria-selected="false">Part 2 · Practical</button>
+  </div>
+
+  <section id="view-quiz">
+    <div id="results" class="results" hidden></div>
+    <div class="strip">
+      <span class="stat"><b id="answered">0</b> / 62 answered</span>
+      <div class="bar"><span id="barfill"></span></div>
+      <span class="stat">Time <b id="clock">0:00</b></span>
+    </div>
+    <div id="paper"></div>
+    <div class="actions" id="actions">
+      <button class="btn" id="submit">Mark my answers</button>
+      <p class="warn" id="warn" hidden></p>
+      <button class="btn ghost" id="confirm" hidden>Mark anyway</button>
+    </div>
+  </section>
+
+  <section id="view-prac" hidden>
+    <div class="brief">
+      <div class="card">
+        <p>Do this in Visual Studio once the quiz is done. Don't copy from your old code or notes. Docs, IntelliSense and compiler errors are fine. When you're finished, tell Claude in chat and it will review every file against this checklist. The same brief is in <code>.docs/assessment/practical.md</code>.</p>
+      </div>
+      <div class="card">
+        <div class="eyebrow">P1 · about 20 min · Practice/Program.cs</div>
+        <h2>Library fines (console)</h2>
+        <ol>
+          <li>A <b>record</b> <code>Loan</code> with <code>string Member</code>, <code>string BookTitle</code>, <code>int DaysOut</code>.</li>
+          <li>A <code>List&lt;Loan&gt;</code> with exactly this data:
+            <div class="tbl"><table><thead><tr><th>Member</th><th>BookTitle</th><th>DaysOut</th></tr></thead><tbody>
+              <tr><td>ana</td><td>Dune</td><td>10</td></tr><tr><td>raj</td><td>Emma</td><td>20</td></tr>
+              <tr><td>ana</td><td>Ulysses</td><td>35</td></tr><tr><td>cal</td><td>Beloved</td><td>15</td></tr>
+              <tr><td>raj</td><td>Ivanhoe</td><td>40</td></tr><tr><td>cal</td><td>Matilda</td><td>3</td></tr>
+            </tbody></table></div></li>
+          <li>A <b>static method</b> <code>double Fine(Loan loan)</code> using a <b>switch expression</b>: 14 days or fewer → <code>0</code>; 15–30 days → <code>0.5</code> per day over 14; over 30 → flat <code>20</code>. A negative <code>DaysOut</code> <b>throws</b> an <code>ArgumentException</code>.</li>
+          <li>Use <b>LINQ</b> to print the overdue loans (DaysOut &gt; 14), most days first:
+            <pre>Ivanhoe (raj) 40 days: 20.00
+Ulysses (ana) 35 days: 20.00
+Emma (raj) 20 days: 3.00
+Beloved (cal) 15 days: 0.50</pre></li>
+          <li>Build a <b><code>Dictionary&lt;string, double&gt;</code></b> of total fine per member with a loop and print it:
+            <pre>ana: 20.00
+raj: 23.00
+cal: 0.50</pre></li>
+          <li>Read a member name with <code>Console.ReadLine()</code> and print their total. An unknown name prints <code>No fines for &lt;name&gt;</code> without crashing.</li>
+          <li>Add a loan with <code>DaysOut = -1</code>, call <code>Fine</code> on it inside a <b>try/catch</b>, and print the exception message.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <div class="eyebrow">P2 · about 50 min · Api + Api.Tests</div>
+        <h2>Book reviews (API feature)</h2>
+        <h3>Database</h3>
+        <ol>
+          <li>Entity <code>Review</code>: <code>Id</code>, <code>Rating</code> (int), <code>Comment</code> (string, max length 500), <code>BookId</code> (required FK to Book), and a <code>Book</code> navigation property.</li>
+          <li>Add a <code>DbSet&lt;Review&gt;</code>, create migration <b><code>AddReviews</code></b>, apply it, and check the table and its FK index in SSMS.</li>
+        </ol>
+        <h3>DTOs</h3>
+        <ol start="3"><li><code>CreateReviewDto(int Rating, string Comment)</code> and <code>ReviewDto(int Id, int Rating, string Comment, string BookTitle)</code>.</li></ol>
+        <h3>Endpoints: new file <code>ReviewEndpoints.cs</code></h3>
+        <p>Write an extension method <code>MapReviewEndpoints</code> and call it from Program.cs. Use one <code>MapGroup</code> for <code>/books/{bookId}/reviews</code>, tagged <code>"Reviews"</code>.</p>
+        <ol start="4">
+          <li><b>GET</b> <code>/books/{bookId}/reviews</code>: 404 if the book doesn't exist. Optional <code>minRating</code> query filter. Highest rating first. Returns <code>ReviewDto</code>s built with a <code>Select</code> projection.</li>
+          <li><b>POST</b> <code>/books/{bookId}/reviews</code>: any logged-in user (no token → 401). Rating outside 1–5 → 400 ProblemDetails. Missing book → 404. Success → 201 Created with Location <code>/books/{bookId}/reviews/{id}</code>. Log an Information message with a <b>message template</b> (book id + rating).</li>
+          <li><b>DELETE</b> <code>/books/{bookId}/reviews/{id}</code>: Admin only (guest → 403). 204 on success. 404 if the review doesn't exist or belongs to a different book.</li>
+          <li>Every endpoint has <code>WithSummary</code>, plus <code>ProducesProblem(400)</code> where a 400 is possible. Use typed <code>Task&lt;Results&lt;...&gt;&gt;</code> return types.</li>
+        </ol>
+        <h3>Tests: <code>Api.Tests/ReviewTests.cs</code> using <code>TestApiFactory</code></h3>
+        <ol start="8">
+          <li>POST with no token → 401.</li>
+          <li>POST as guest with rating 9 → 400 (seed a book first).</li>
+          <li>POST as guest with a valid review → 201.</li>
+          <li>GET reviews for a book that doesn't exist → 404.</li>
+        </ol>
+        <h3>Manual check</h3>
+        <ol start="12"><li>In Swagger: as guest, add two reviews to a real book, GET them with and without <code>minRating</code>, try a DELETE as guest (403), then as ben (204).</li></ol>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const Q = [
+// ---------- Stage A ----------
+{s:"A",t:"Basics",q:"What does this print?",c:"int a = 7;\nint b = 2;\nConsole.WriteLine(a / b);",o:["3.5","4","3","2"],a:2,w:"Both operands are `int`, so this is integer division: the decimal part is thrown away (not rounded). Use a `double` to get 3.5."},
+{s:"A",t:"Basics",q:"What does `17 % 5` evaluate to?",o:["2","3","3.4","12"],a:0,w:"`%` is the remainder: 17 = 3 × 5 + 2."},
+{s:"A",t:"Basics",q:"What happens when this line runs?",c:"int n = int.Parse(\"12a\");",o:["n is 12","n is 0","Compile error","It throws a FormatException at runtime"],a:3,w:"The compiler only sees a string, so it compiles. At runtime \"12a\" isn't a valid number, so `int.Parse` throws. `int.TryParse` is the no-crash version."},
+{s:"A",t:"Basics",q:"Why must `names != null` come first here?",c:"if (names != null && names.Count > 0) { ... }",o:["It doesn't matter, both sides are always checked","`&&` stops as soon as the left side is false, so `Count` is never read on a null list","It only makes the check faster","Because `||` would be needed otherwise"],a:1,w:"`&&` short-circuits. If `names` is null the right side never runs, so there's no NullReferenceException. Swap them and it would crash."},
+{s:"A",t:"Basics",q:"What does this print?",c:"for (int i = 1; i <= 9; i += 3)\n    Console.Write(i + \" \");",o:["1 4 7 10","0 3 6 9","1 4 7","1 2 3"],a:2,w:"i goes 1, 4, 7. The next value, 10, fails `i <= 9`, so the loop stops."},
+{s:"A",t:"Basics",q:"What does this print?",c:"int x = 10;\ndo\n{\n    Console.Write(x);\n    x++;\n} while (x < 5);",o:["Nothing","10","10 forever","Compile error"],a:1,w:"A do-while runs its body once before checking the condition. After that, 11 < 5 is false, so it stops."},
+{s:"A",t:"Basics",q:"What happens?",c:"int[] nums = { 4, 8, 15 };\nConsole.WriteLine(nums[nums.Length]);",o:["Prints 15","Prints 0","Prints 3","Throws IndexOutOfRangeException"],a:3,w:"Length is 3, but the valid indexes are 0–2. The last item is `nums[nums.Length - 1]`."},
+{s:"A",t:"Basics",q:"After this, what are `ok` and `value`?",c:"bool ok = int.TryParse(\"42\", out int value);",o:["ok = false, value = 0","ok = true, value = 42","It throws","value is the string \"42\""],a:1,w:"TryParse returns true or false for success, and passes the parsed number back through the `out` parameter."},
+{s:"A",t:"Basics",q:"What does this give you?",c:"string[] parts = \" a,b ,c \".Trim().Split(',');",o:["3 items; the second is \"b\"","3 items; the second is \"b \" (with a trailing space)","1 item","5 items"],a:1,w:"Trim only removes spaces from the two ends of the whole string. Split then cuts at commas, so the space after b stays. You'd Trim each part to remove it."},
+{s:"A",t:"Basics",q:"What happens?",c:"var count = 5;\ncount = \"five\";",o:["Works, because var can hold anything","Runtime error","Compile error: count is an int","count becomes 0"],a:2,w:"`var` is still static typing. The compiler decides the type (int) from the right-hand side, and the type can't change after that."},
+{s:"A",t:"OOP",q:"What does this property allow?",c:"public int Age { get; private set; }",o:["Anyone can read Age; only code inside the class can set it","Anyone can read and set Age","Only the class can read it","Age can only be set in an object initializer"],a:0,w:"The `private` applies only to the setter. Reading stays public."},
+{s:"A",t:"OOP",q:"What does `: base(name)` do?",c:"class Animal\n{\n    public string Name;\n    public Animal(string name) { Name = name; }\n}\nclass Dog : Animal\n{\n    public Dog(string name) : base(name) { }\n}",o:["Creates a second Animal object","Makes Dog abstract","Calls Animal's constructor with name before Dog's constructor body runs","Copies Name from another Dog"],a:2,w:"The parent part of the object is built first. `base(...)` picks which parent constructor runs and what it's given."},
+{s:"A",t:"OOP",q:"What does this print?",c:"class Animal { public virtual string Speak() => \"...\"; }\nclass Cat : Animal { public override string Speak() => \"Meow\"; }\n\nAnimal pet = new Cat();\nConsole.WriteLine(pet.Speak());",o:["...","Meow","Compile error","Nothing"],a:1,w:"This is polymorphism. Because Speak is virtual, C# calls the version for the real object (a Cat), not the variable's type (Animal)."},
+{s:"A",t:"OOP",q:"Which line does NOT compile?",c:"abstract class Shape { public abstract double Area(); }\nclass Circle : Shape { public override double Area() => 3.14; }",o:["Shape s = new Circle();","Shape s = new Shape();","List<Shape> shapes = new();","Circle c = new Circle();"],a:1,w:"You can't create an abstract class with `new`. You can still use it as a variable type and create subclasses."},
+{s:"A",t:"OOP",q:"What does this print?",c:"class Ticket\n{\n    public static int Count;\n    public Ticket() { Count++; }\n}\nnew Ticket(); new Ticket(); new Ticket();\nConsole.WriteLine(Ticket.Count);",o:["1","0","Compile error","3"],a:3,w:"A `static` field belongs to the class, not to each object, so all three constructors increment the same counter."},
+{s:"A",t:"OOP",q:"What does this print?",c:"record Point(int X, int Y);\nclass Spot { public int X; public int Y; }\n\nvar p1 = new Point(1, 2); var p2 = new Point(1, 2);\nvar s1 = new Spot { X = 1, Y = 2 }; var s2 = new Spot { X = 1, Y = 2 };\nConsole.WriteLine($\"{p1 == p2} {s1 == s2}\");",o:["True True","False False","False True","True False"],a:3,w:"Records compare by value (same data means equal). Classes compare by reference (two separate objects aren't equal, even with the same data)."},
+{s:"A",t:"OOP",q:"What does this print?",c:"struct Coord { public int X; }\n\nCoord a = new Coord { X = 1 };\nCoord b = a;\nb.X = 99;\nConsole.WriteLine(a.X);",o:["1","99","0","Compile error"],a:0,w:"A struct is a value type, so `b = a` copies the data. If Coord were a class, both variables would point at the same object and it would print 99."},
+{s:"A",t:"OOP",q:"What happens here?",c:"object item = \"hello\";\nif (item is string s)\n    Console.WriteLine(s.Length);",o:["Compile error, item is object","Prints 5","Nothing is printed","Prints hello"],a:1,w:"The `is` type pattern checks the type and, if it matches, gives you a typed variable `s` in one step."},
+{s:"A",t:"Language",q:"What is `size`?",c:"int n = 100;\nstring size = n switch\n{\n    < 10 => \"small\",\n    < 100 => \"medium\",\n    _ => \"large\"\n};",o:["small","medium","Compile error","large"],a:3,w:"100 isn't < 100, so it falls through to `_`, the discard. It matches anything left over."},
+{s:"A",t:"Language",q:"What does this print?",c:"try\n{\n    Console.Write(\"A\");\n    throw new Exception();\n    Console.Write(\"B\");\n}\ncatch { Console.Write(\"C\"); }\nfinally { Console.Write(\"D\"); }",o:["ABCD","AD","ACD","ABD"],a:2,w:"The throw skips the rest of the try block (no B). The catch runs, then `finally` always runs."},
+{s:"A",t:"Language",q:"What does this print?",c:"string? nick = null;\nConsole.WriteLine(nick?.Length ?? -1);",o:["-1","0","Throws NullReferenceException","An empty line"],a:0,w:"`?.` gives null instead of crashing when nick is null. Then `??` replaces that null with -1."},
+{s:"A",t:"Language",q:"What does this print?",c:"var nums = new List<int> { 5, 2, 8, 1, 6 };\nvar result = nums.Where(n => n > 2)\n                 .OrderBy(n => n)\n                 .Select(n => n * 10);\nConsole.WriteLine(string.Join(\",\", result));",o:["50,80,60","20,50,60,80","50,60,80","80,60,50"],a:2,w:"Where keeps 5, 8, 6. OrderBy sorts them to 5, 6, 8. Select multiplies each by 10."},
+{s:"A",t:"Language",q:"What does `await` do while a database call is in progress?",o:["Blocks the thread until the result arrives","Frees the thread for other work; the method carries on when the result is ready","Runs the call on a new thread and never returns","Makes the query itself run faster"],a:1,w:"This is the whole point of async: no thread sits idle waiting on I/O, so a web server can handle more requests."},
+{s:"A",t:"Language",q:"An async method that produces an int should be declared as returning…",o:["int","void","async int","Task<int>"],a:3,w:"`async Task<int> GetCountAsync()`. The `async` keyword goes before the return type, and the value is wrapped in Task<>."},
+{s:"A",t:"Language",q:"Why use `List<string>` rather than a list that stores `object`?",o:["The compiler checks every item is a string, and you never need to cast","It's shorter to type","An object can't be stored in a list","Generics only work with strings"],a:0,w:"Generics give you type safety and reuse: one List<T> class works for any T, and you still get compile-time checks."},
+{s:"A",t:"Language",q:"What does `Func<int, int, bool>` represent?",o:["A method taking an int and returning two ints","A method taking three ints and returning nothing","A method taking two ints and returning a bool","A method that returns nothing"],a:2,w:"In a Func, the last type is the return type. Action is the version that returns void."},
+{s:"A",t:"Language",q:"What makes a method an extension method?",o:["The class must inherit from the type being extended","It lives in a static class, is static, and has `this` before its first parameter","It must be marked virtual","It must be in the same file where it's used"],a:1,w:"That's exactly how `app.MapBookEndpoints()` works: a static method with `this IEndpointRouteBuilder app`."},
+{s:"A",t:"Language",q:"What happens?",c:"var stock = new Dictionary<string, int>();\nstock[\"pen\"] = 3;\nstock[\"pen\"] = 5;\nConsole.WriteLine(stock[\"pen\"]);\nConsole.WriteLine(stock[\"ink\"]);",o:["Prints 3 then 0","Throws on the second assignment","Prints 5 then 0","Prints 5, then throws KeyNotFoundException"],a:3,w:"Setting through the indexer adds the key or updates it. Reading a key that doesn't exist throws, so check with ContainsKey or TryGetValue first."},
+// ---------- Stage B ----------
+{s:"B",t:"Endpoints & HTTP",q:"For `GET /books/7?format=short`, where do the values come from?",c:"app.MapGet(\"/books/{id}\", (int id, string? format) => ...);",o:["id from the query string, format from the route","id = 7 from the route, format = \"short\" from the query string","Both from the JSON body","format is null because it isn't in the route"],a:1,w:"A parameter whose name matches a `{placeholder}` binds from the route. Simple-type parameters that aren't in the route bind from the query string."},
+{s:"B",t:"Endpoints & HTTP",q:"Why declare a return type like `Results<Ok<BookDto>, NotFound>`?",o:["JSON doesn't work without it","It makes the endpoint async","The compiler checks you only return those results, and OpenAPI can list both responses","It catches exceptions"],a:2,w:"TypedResults plus Results<...> give you compile-time checking and accurate API docs."},
+{s:"B",t:"Endpoints & HTTP",q:"Which pairing is WRONG?",o:["201 Created: a POST made a new resource","204 No Content: a successful DELETE with nothing to return","401 Unauthorized: no valid token was sent","404 Not Found: the request body failed validation"],a:3,w:"Failed validation is a 400 Bad Request. 404 means the thing you asked for doesn't exist."},
+{s:"B",t:"Endpoints & HTTP",q:"Where does `dto` come from?",c:"app.MapPost(\"/books\", (CreateBookDto dto) => ...);",o:["The query string","The route","The JSON request body","The request headers"],a:2,w:"A complex type parameter is read from the JSON body by default."},
+{s:"B",t:"Endpoints & HTTP",q:"What does `TypedResults.Created($\"/books/{book.Id}\", dto)` send?",o:["201, a Location header pointing at the new book, and the body","200 and the body","204 with no body","A 302 redirect"],a:0,w:"Created means 201. The first argument becomes the Location header, so the client knows where to find the new book."},
+{s:"B",t:"Endpoints & HTTP",q:"What's the route of this endpoint?",c:"var g = app.MapGroup(\"/books\");\ng.MapGet(\"/{id}\", ...);",o:["/{id}","/books","/books/books/{id}","/books/{id}"],a:3,w:"A group adds its prefix to every endpoint mapped on it. That's why you have to map on `g`, not on `app`."},
+{s:"B",t:"Endpoints & HTTP",q:"What's the difference between the `required` keyword and the `[Required]` attribute?",o:["They're the same thing","The `required` keyword makes the compiler insist you set it when creating the object; the `[Required]` attribute is metadata the framework reads to validate incoming data at runtime","The `[Required]` attribute is checked by the compiler","The `required` keyword only makes the database column NOT NULL"],a:1,w:"One is a compile-time rule in your own code. The other is a runtime check on what clients send you."},
+{s:"B",t:"DI & config",q:"Why take `BooksDbContext` as an endpoint parameter instead of writing `new BooksDbContext()`?",o:["`new` is slower","The DI container builds it with the configured options (connection string) and disposes it when the request ends","DbContext has no constructor","Injection makes it static"],a:1,w:"You registered it once with AddDbContext, and DI handles creating it, configuring it and cleaning it up."},
+{s:"B",t:"DI & config",q:"Which lifetime gives one instance per HTTP request? (AddDbContext uses it.)",o:["Singleton","Transient","Scoped","Static"],a:2,w:"Scoped means one per request. Singleton is one for the whole app. Transient is a new one every time it's asked for."},
+{s:"B",t:"DI & config",q:"`CounterService.Next()` adds 1 to a field. It's registered with **AddTransient** and `/count` is called 3 times. What comes back?",o:["1, 2, 3","0, 0, 0","1, 1, 1","It throws"],a:2,w:"Every request gets a brand-new object starting from 0. As a Singleton it would return 1, 2, 3."},
+{s:"B",t:"DI & config",q:"Why is the connection string kept in user secrets?",o:["It loads faster","It's stored outside the project folder, so it's never committed to source control (it's for development)","It's encrypted in production","EF Core requires it"],a:1,w:"Secrets stay out of the repo. In production they'd come from environment variables or a vault."},
+{s:"B",t:"DI & config",q:"What does `builder.Configuration[\"Jwt:Issuer\"]` read?",o:["A file named Jwt","The Issuer key inside the Jwt section, from whichever sources are loaded (appsettings, user secrets, environment variables)","Only an environment variable named Jwt","Nothing, because colons aren't allowed"],a:1,w:"The colon steps into a JSON section. Configuration merges every source, and later sources override earlier ones."},
+{s:"B",t:"EF Core & SQL",q:"You add `public int Year { get; set; }` to Book. How do you get the column into SQL Server?",o:["Just restart the app","Run `dotnet ef database update` only","Edit the ModelSnapshot by hand","Run `dotnet ef migrations add AddYear`, then `dotnet ef database update`"],a:3,w:"`migrations add` writes the C# migration (Up/Down). `database update` runs it against the database."},
+{s:"B",t:"EF Core & SQL",q:"What is the ModelSnapshot file for?",o:["A backup of your data","EF compares your current model with it to work out what the next migration has to change","It stores the connection string","It creates the tables at startup"],a:1,w:"It's EF's record of what the model looked like after the last migration."},
+{s:"B",t:"EF Core & SQL",q:"Why isn't `db.Update(book)` needed here?",c:"var book = await db.Books.FindAsync(id);\nbook.Title = \"New title\";\nawait db.SaveChangesAsync();",o:["SaveChanges updates every row","Title is the key","FindAsync returns a tracked entity, so EF notices the changed property and sends an UPDATE for it","It doesn't actually save"],a:2,w:"This is change tracking. EF remembers the original values and compares them when you call SaveChanges."},
+{s:"B",t:"EF Core & SQL",q:"A Book has `public int? AuthorId` and `public Author? Author`. Which become columns in the Books table?",o:["Both","Only Author","Only AuthorId; Author is a navigation property EF uses to follow the relationship","Neither"],a:2,w:"Only the foreign key is stored. The navigation property gets filled in when you load related data."},
+{s:"B",t:"EF Core & SQL",q:"You load a book with `FirstOrDefaultAsync(b => b.Id == id)` and read `book.Author`. What do you get?",o:["The author is loaded automatically","null, because related data isn't loaded unless you ask, e.g. `Include(b => b.Author)`","A compile error","EF loads every author"],a:1,w:"EF doesn't load related data unless you ask for it. Use Include, a Select projection, or explicit loading (Entry().Reference().LoadAsync())."},
+{s:"B",t:"EF Core & SQL",q:"Returning a Book entity whose Author has a `Books` list gives \"object cycle detected\". What's the best fix?",o:["Turn on ReferenceHandler.IgnoreCycles everywhere","Return DTOs that contain only the fields the client needs","Remove the foreign key","Make Author a string again"],a:1,w:"DTOs separate the API's shape from the database's shape. IgnoreCycles only hides the problem."},
+{s:"B",t:"EF Core & SQL",q:"What SQL does this produce?",c:"await db.Books\n    .Select(b => new BookDto(b.Id, b.Title, b.Pages, b.Author!.Name))\n    .ToListAsync();",o:["SELECT * from Books, then a second query for the authors","One query selecting just those 4 values, with a LEFT JOIN to Authors","No SQL until you read a property","A query per book"],a:1,w:"A projection is translated into SQL, so only the columns you use are fetched, in one query."},
+{s:"B",t:"EF Core & SQL",q:"How many SQL queries run, and when?",c:"IQueryable<Book> q = db.Books;\nq = q.Where(b => b.Pages > 100);\nq = q.OrderBy(b => b.Title);\nvar list = await q.ToListAsync();",o:["3, one per line","1, at ToListAsync","2","None"],a:1,w:"An IQueryable only builds up a description of the query. Nothing runs until you materialise it with ToListAsync, FirstOrDefaultAsync and so on."},
+{s:"B",t:"EF Core & SQL",q:"For page = 3 and pageSize = 10, what should the query use?",o:["Skip(30)","Skip(3).Take(10)","Skip(20).Take(10)","Take(30)"],a:2,w:"(page − 1) × pageSize = 20 rows skipped. EF turns this into OFFSET 20 ROWS FETCH NEXT 10."},
+{s:"B",t:"EF Core & SQL",q:"Why is `Where(b => b.Title.Contains(title))` safe from SQL injection?",o:["EF strips out quotes","The value is sent as a parameter (@title), so SQL Server treats it as data, never as SQL code","Contains can't be used for injection","SQL Server blocks injection automatically"],a:1,w:"This is what you saw in the logs: `LIKE @Title_contains`. You also tested it with `x' OR 1=1 --` on /books/raw."},
+{s:"B",t:"EF Core & SQL",q:"Which query can the index `IX_Books_Title` actually help?",o:["Title LIKE '%lion%'","Pages > 100","Every query on Books","Title = 'the lion' (and StartsWith / ORDER BY Title)"],a:3,w:"An index is sorted, so it helps exact matches, prefixes and sorting. A leading % means every row still has to be checked."},
+{s:"B",t:"EF Core & SQL",q:"Why does `FromSql(sql)` refuse a plain `string` variable?",o:["Strings are too long","Once it's a plain string, EF can't tell which part was user input, so it couldn't turn it into a parameter","FromSql only works with constants","It does accept it"],a:1,w:"FromSql takes a FormattableString, which keeps the SQL text and the values separate. FromSqlRaw accepts a string, but don't join user input into it."},
+{s:"B",t:"Errors & logging",q:"With `UseExceptionHandler()` and `AddProblemDetails()`, what happens when an endpoint throws?",o:["The server process crashes","The client gets a 500 with a ProblemDetails JSON body (no stack trace), and the exception is logged","200 with an empty body","404"],a:1,w:"The global handler catches unhandled exceptions, logs them once and returns a safe, standard error response."},
+{s:"B",t:"Errors & logging",q:"Why write `LogWarning(\"Author {AuthorId} not found\", id)` instead of `LogWarning($\"Author {id} not found\")`?",o:["Interpolation doesn't compile","Templates are faster to type","The template keeps AuthorId as a named value (structured logging) that you can search and filter on","Interpolation logs nothing"],a:2,w:"With interpolation the value gets baked into the text. A template keeps it as a separate property alongside the message."},
+{s:"B",t:"Errors & logging",q:"A log category's level is set to \"Warning\". Which messages from it appear?",o:["All of them","Only Warning","Information and above","Warning, Error and Critical"],a:3,w:"The order is Trace < Debug < Information < Warning < Error < Critical. The setting is a minimum, so everything at that level or above is shown."},
+{s:"B",t:"Security",q:"Angular on http://localhost:4200 calls your API on https://localhost:7230 and the API has no CORS policy. What happens?",o:["The server returns 403","The API crashes","It works fine","The browser blocks the page's JavaScript from reading the response; curl or Postman would work fine"],a:3,w:"CORS is enforced by the browser for requests from a different origin. The server just tells the browser which origins are allowed."},
+{s:"B",t:"Security",q:"What's the difference between 401 and 403?",o:["401: we don't know who you are (missing or invalid token). 403: we know who you are, but you're not allowed","401: not allowed. 403: not logged in","They mean the same thing","403 is a server error"],a:0,w:"Authentication answers who you are; failing it gives 401. Authorization answers what you're allowed to do; failing it gives 403. You saw this with guest DELETE → 403."},
+{s:"B",t:"Security",q:"Which is true about a JWT?",o:["The payload is encrypted, so nobody can read it","The payload is only Base64 encoded, so anyone can read it; the signature stops anyone changing it without the key","The server stores every token in the database","Changing the role in the payload makes you an Admin"],a:1,w:"It's signed, not secret, so never put passwords in it. If you edit the payload, the signature no longer matches and you get a 401."},
+{s:"B",t:"Security",q:"Which middleware order is correct?",o:["UseAuthorization, then UseAuthentication","Order doesn't matter","UseAuthentication, then UseAuthorization","Only UseAuthorization is needed"],a:2,w:"You have to work out who the user is before you can decide what they're allowed to do."},
+{s:"B",t:"Testing",q:"What does `WebApplicationFactory<Program>` do in a test?",o:["Runs your whole API in memory and gives you an HttpClient to call it, with no real server or port","Mocks every endpoint","Deploys the API to Azure","Only works for unit tests"],a:0,w:"`factory.CreateClient()` sends real HTTP requests through your actual pipeline (auth, routing, endpoints)."},
+{s:"B",t:"Testing",q:"Why swap SQL Server for an in-memory database in integration tests?",o:["The in-memory DB supports more SQL","Production uses it too","Each test starts from a known empty database, so it's repeatable and never touches your real data","It's required by xUnit"],a:2,w:"That's why the DELETE test seeds its own book in Arrange, and why it passes on every run."},
+{s:"B",t:"Testing",q:"In Arrange / Act / Assert, which line is the Act?",c:"using var factory = new TestApiFactory();\nvar client = factory.CreateClient();\nvar response = await client.GetAsync(\"/books/9999\");\nAssert.Equal(HttpStatusCode.NotFound, response.StatusCode);",o:["using var factory = ...","var client = ...","var response = await client.GetAsync(...)","Assert.Equal(...)"],a:2,w:"Arrange sets things up (the factory and client). Act does the one thing being tested. Assert checks the result."}
+];
+
+// Shuffle each question's options with a fixed seed, so the order is mixed but stable across visits
+(function () {
+  let seed = 20261116;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  Q.forEach(q => {
+    const idx = q.o.map((_, i) => i);
+    for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    q.o = idx.map(i => q.o[i]); q.a = idx.indexOf(q.a);
+  });
+})();
+
+const $ = id => document.getElementById(id);
+const KEY = "checkpoint-v2";
+let state = { answers: {}, submitted: false, start: Date.now(), elapsed: null, active: 0 };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.answers) state = Object.assign(state, s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function fmt(s) { return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>"); }
+function qid(i) { const q = Q[i]; const n = Q.slice(0, i + 1).filter(x => x.s === q.s).length; return q.s + String(n).padStart(2, "0"); }
+
+const SECTIONS = { A: ["Stage A · C# fundamentals", "Topics 1–51: syntax, OOP, collections, LINQ, async and other language features."], B: ["Stage B · ASP.NET Core Web API", "Topics 52–80: endpoints, DI, EF Core, errors, logging, security, testing and SQL."] };
+
+function render() {
+  const paper = $("paper"); paper.innerHTML = "";
+  let last = null;
+  Q.forEach((q, i) => {
+    if (q.s !== last) {
+      last = q.s;
+      const h = document.createElement("div"); h.className = "section-head";
+      h.innerHTML = `<div class="eyebrow">Section ${q.s}</div><h2>${SECTIONS[q.s][0]}</h2><p>${SECTIONS[q.s][1]}</p>`;
+      paper.appendChild(h);
+    }
+    const card = document.createElement("article"); card.className = "q"; card.id = "q" + i;
+    const top = document.createElement("div"); top.className = "q-top";
+    top.innerHTML = `<span class="qnum">${qid(i)}</span><span class="topic">${q.t}</span>`;
+    card.appendChild(top);
+    const p = document.createElement("p"); p.className = "prompt"; p.innerHTML = fmt(q.q); card.appendChild(p);
+    if (q.c) { const pre = document.createElement("pre"); pre.textContent = q.c; card.appendChild(pre); }
+    const opts = document.createElement("div"); opts.className = "opts";
+    q.o.forEach((o, j) => {
+      const lab = document.createElement("label"); lab.className = "opt";
+      const inp = document.createElement("input"); inp.type = "radio"; inp.name = "q" + i; inp.id = `q${i}o${j}`; inp.value = j;
+      if (state.answers[i] === j) { inp.checked = true; lab.classList.add("picked"); }
+      inp.addEventListener("change", () => {
+        if (state.submitted) return;
+        state.answers[i] = j; save();
+        opts.querySelectorAll("label").forEach(l => l.classList.remove("picked")); lab.classList.add("picked");
+        progress(); $("warn").hidden = true; $("confirm").hidden = true;
+      });
+      const sp = document.createElement("span"); sp.innerHTML = fmt(o);
+      lab.append(inp, sp); opts.appendChild(lab);
+    });
+    card.appendChild(opts);
+    paper.appendChild(card);
+  });
+  progress();
+  if (state.submitted) mark(false);
+}
+
+function progress() {
+  const n = Object.keys(state.answers).length;
+  $("answered").textContent = n;
+  $("barfill").style.width = (n / Q.length * 100) + "%";
+}
+
+function clock() {
+  if (!state.submitted && !document.hidden) { state.active = (state.active || 0) + 1000; save(); }
+  const ms = state.elapsed != null ? state.elapsed : (state.active || 0);
+  const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60;
+  $("clock").textContent = `${m}:${String(s).padStart(2, "0")}`;
+}
+setInterval(clock, 1000); clock();
+
+$("submit").addEventListener("click", () => {
+  const left = Q.length - Object.keys(state.answers).length;
+  if (left > 0) { $("warn").textContent = `${left} question${left > 1 ? "s are" : " is"} unanswered. Unanswered questions count as wrong.`; $("warn").hidden = false; $("confirm").hidden = false; return; }
+  finish();
+});
+$("confirm").addEventListener("click", finish);
+
+function finish() {
+  state.submitted = true; state.elapsed = state.active || 0; save();
+  mark(true);
+}
+
+function mark(scroll) {
+  document.body.classList.add("marked");
+  let right = 0; const byTopic = {}; const bySec = { A: [0, 0], B: [0, 0] }; const missed = [];
+  Q.forEach((q, i) => {
+    const card = $("q" + i); card.classList.add("marked");
+    const picked = state.answers[i]; const ok = picked === q.a;
+    if (ok) right++;
+    const key = q.s + "|" + q.t; byTopic[key] = byTopic[key] || [0, 0]; byTopic[key][1]++; if (ok) byTopic[key][0]++;
+    bySec[q.s][1]++; if (ok) bySec[q.s][0]++;
+    if (!ok) missed.push(`${qid(i)} ${q.t}`);
+    card.querySelectorAll("input").forEach(inp => inp.disabled = true);
+    const labels = card.querySelectorAll("label.opt");
+    labels[q.a].classList.add("right");
+    if (picked != null && !ok) labels[picked].classList.add("wrong");
+    if (!card.querySelector(".verdict")) {
+      const v = document.createElement("span"); v.className = "verdict " + (ok ? "ok" : "bad");
+      v.textContent = ok ? "Correct" : (picked == null ? "Not answered" : "Incorrect");
+      card.querySelector(".q-top").appendChild(v);
+      const w = document.createElement("p"); w.className = "why"; w.innerHTML = fmt(q.w); card.appendChild(w);
+    }
+  });
+  const pct = Math.round(right / Q.length * 100);
+  const band = pct >= 90 ? "Solid. Ready for Angular." : pct >= 75 ? "Good, with a few gaps to tidy up." : pct >= 60 ? "Revise the weaker topics below before moving on." : "Worth a recap session before Stage C.";
+  const mins = Math.round(state.elapsed / 60000);
+  const rows = Object.entries(byTopic).map(([k, [r, t]]) => {
+    const [s, name] = k.split("|"); const p = r / t;
+    const col = p >= 0.85 ? "var(--ok)" : p >= 0.6 ? "var(--accent)" : "var(--bad)";
+    return `<div class="trow"><span>${s} · ${name}</span><div class="tbar"><span style="width:${p * 100}%;background:${col}"></span></div><span class="tval">${r}/${t}</span></div>`;
+  }).join("");
+  const summary = `Checkpoint quiz: ${right}/${Q.length} (${pct}%) in ${mins} min. Stage A ${bySec.A[0]}/${bySec.A[1]}, Stage B ${bySec.B[0]}/${bySec.B[1]}. Missed: ${missed.length ? missed.join("; ") : "none"}.`;
+  const r = $("results");
+  r.innerHTML = `
+    <div class="eyebrow">Your result</div>
+    <div class="score"><span class="big">${right}/${Q.length}</span><span class="band">${pct}% · ${band}</span><span class="stat">${mins} min</span></div>
+    <div class="topics">${rows}</div>
+    <div style="display:grid;gap:8px">
+      <h3>Send this to Claude</h3>
+      <p class="stat" style="white-space:normal;margin:0">Paste it in chat and Claude will go over the topics you missed before you start the practical.</p>
+      <textarea class="copybox" id="copybox" readonly>${esc(summary)}</textarea>
+      <div class="actions" style="margin:0"><button class="btn" id="copy">Copy result</button><button class="btn ghost" id="retake">Retake quiz</button><span class="stat" id="copied"></span></div>
+    </div>`;
+  r.hidden = false;
+  $("actions").hidden = true;
+  $("copy").addEventListener("click", () => {
+    const box = $("copybox");
+    const done = () => { $("copied").textContent = "Copied"; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(summary).then(done, () => { box.select(); $("copied").textContent = "Press Ctrl+C to copy"; });
+    else { box.select(); $("copied").textContent = "Press Ctrl+C to copy"; }
+  });
+  $("retake").addEventListener("click", () => {
+    state = { answers: {}, submitted: false, start: Date.now(), elapsed: null, active: 0 }; save();
+    document.body.classList.remove("marked"); r.hidden = true; $("actions").hidden = false; render(); window.scrollTo(0, 0);
+  });
+  if (scroll) r.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function show(which) {
+  const quiz = which === "quiz";
+  $("tab-quiz").setAttribute("aria-selected", quiz); $("tab-prac").setAttribute("aria-selected", !quiz);
+  $("view-quiz").hidden = !quiz; $("view-prac").hidden = quiz;
+}
+$("tab-quiz").addEventListener("click", () => show("quiz"));
+$("tab-prac").addEventListener("click", () => show("prac"));
+
+render();
+</script>
