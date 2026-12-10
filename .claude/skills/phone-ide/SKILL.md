@@ -24,6 +24,12 @@ Teaching rules still come from the `teach` skill. This skill covers the editing 
 - **Typed code**: they'll often say where it goes ("in Points.cs", "case 9").
   If it's unclear where it goes, ask in one line.
 
+## When the user edits on GitHub instead
+
+The user may edit in a browser editor (github.dev or the GitHub site) and commit to `main`.
+When they say "check <file>" or "I pushed": `git fetch origin main`, merge it, then
+review that file's latest change (`git diff` against the previous commit) per the teach skill.
+
 ## When the user types code
 
 1. Put it into the file **exactly as typed**, mistakes included. Phone typos count too.
