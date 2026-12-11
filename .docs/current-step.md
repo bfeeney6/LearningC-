@@ -1,20 +1,17 @@
-# Item 25 extras (Project 1)
+# Item 25 leftovers, then Project 2
 
-## Step C: Helper.cs
+## Fix: Helper.cs
 
-**Goal:** two static methods that change a point passed in.
-- `ChangeS` takes a `PointS` and sets its `X` to 100
-- `ChangeC` takes a `PointC` and sets its `X` to 100
-- Both return `void`
+- `ChangeS` and `ChangeC` have no return type (CS1520).
+- Compare with `Bump` in the same file.
 
-## Step D: Program.cs, case "9"
+**Check:** it builds; option 9 prints 7 then 100.
 
-**Goal:** pass `a` to `ChangeS` and `c` to `ChangeC`, then print `a.X` and `c.X`.
+## Optional
 
-**Guess first:** does each `X` change to 100?
+- Put back the copy demo (`t = a`, `d = c`) in case "9".
+- A `//` comment by each print saying why.
 
-## Step E: comments
+## Next: Project 2 Part A Step 1 (on the PC)
 
-A one-line `//` comment by each print saying why it printed that.
-
-Then: Project 2 Part A Step 1 (on the PC).
+Create the `WorkoutLog` minimal-API project at the repo root. Brief: `.docs/build-projects.md`.
