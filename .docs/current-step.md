@@ -1,22 +1,20 @@
-# Project 2 "Workout Log", Part A
+# Item 25 extras (Project 1)
 
-Full brief: `.docs/build-projects.md`, Project 2.
-Tests lessons 52–80. You write the code; Claude reviews.
+## Step C: Helper.cs
 
-## Step 1: create the project (on the PC)
+**Goal:** two static methods that change a point passed in.
+- `ChangeS` takes a `PointS` and sets its `X` to 100
+- `ChangeC` takes a `PointC` and sets its `X` to 100
+- Both return `void`
 
-**Goal:** a new minimal-API Web API project, `WorkoutLog`, at the repo root (**not** inside `Api/`).
+## Step D: Program.cs, case "9"
 
-**Use:**
-- Visual Studio, or `dotnet new webapi` **(52)**
-- Minimal APIs, not controllers
+**Goal:** pass `a` to `ChangeS` and `c` to `ChangeC`, then print `a.X` and `c.X`.
 
-**Check:** it runs, and the template's sample endpoint answers in the browser or Swagger.
+**Guess first:** does each `X` change to 100?
 
-## Step 2: throwaway `GET /ping`
+## Step E: comments
 
-**Goal:** `/ping/{name}?times=3` returns a JSON object built from both values.
+A one-line `//` comment by each print saying why it printed that.
 
-**Use:** a route parameter **(53)**, a query parameter **(54)**, an object returned as JSON **(55)**.
-
-**Check:** `/ping/Ben?times=3` shows JSON containing both. Then delete the endpoint.
+Then: Project 2 Part A Step 1 (on the PC).
