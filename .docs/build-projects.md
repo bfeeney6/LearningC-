@@ -114,9 +114,10 @@ Everything on the menu works, bad input never crashes the program, and Save → 
 ## Project 2: a new API from scratch (lessons 52–80)
 
 **Where:** a brand-new Web API project plus a test project, at the repo root (**not** inside `Api/`).
-**Idea:** your pick, e.g. a habit tracker, a recipe book or a workout log. Pick next session.
-It needs **two entities in a one-to-many relationship** (e.g. Workout → Exercises, Recipe → Ingredients).
-Below, they're called **`<Parent>`** and **`<Child>`**. Those are placeholders: use your real names.
+**Idea (picked Dec 11): "Workout Log".** A `Workout` (date, name, duration, notes) has many `Exercise`s
+(name, sets, reps, weight in kg). Project name: `WorkoutLog`. Tests: `WorkoutLog.Tests`.
+Below, **`<Parent>`** means `Workout` and **`<Child>`** means `Exercise`.
+The Part D service is a `StatsService` (e.g. total kg lifted, or your workout streak in days).
 Expected size: a few sittings. This API is the backend for the Angular app in Stage C.
 
 ### Part A: the project

@@ -6,7 +6,7 @@ backend in C#, a SQL Server database through EF Core, and an Angular frontend.
 ✅ = done   🟡 = in progress   ⬜ = still to do
 
 Detailed notes for each finished topic are in `curriculum_progress.txt` (the source of truth).
-This file is the high-level view. *Last updated: 2026-12-08 (Stage B and the checkpoint are complete. Now consolidating by building: Project 1 'Pocket Budget' console app, Parts A–D done, Part E items 20–24 done, next item 25 (value vs reference), the last item of Project 1. Then ~6–8 sittings on Project 2 (new API), then Stage C Angular).*
+This file is the high-level view. *Last updated: 2026-12-11 (Stage B and the checkpoint are complete. Project 1 'Pocket Budget' console app is done (lessons 1–51). Now Project 2: a Workout Log API that tests lessons 52–80, ~6–8 sittings, then Stage C Angular with it as the backend).*
 
 ---
 

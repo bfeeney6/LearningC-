@@ -1,35 +1,22 @@
-# Item 25: Value vs reference demo (option 9)
+# Project 2 "Workout Log", Part A
 
-Last item of Project 1!
+Full brief: `.docs/build-projects.md`, Project 2.
+Tests lessons 52–80. You write the code; Claude reviews.
 
-## Step A: two types, same shape
+## Step 1: create the project (on the PC)
 
-New file: `PocketBudget/Points.cs`
-
-**Goal:** one `struct` and one `class`, both holding X and Y.
+**Goal:** a new minimal-API Web API project, `WorkoutLog`, at the repo root (**not** inside `Api/`).
 
 **Use:**
-- `namespace PocketBudget;`
-- `public struct PointS` with `int X` and `int Y` properties
-- `public class PointC` with the same two properties
+- Visual Studio, or `dotnet new webapi` **(52)**
+- Minimal APIs, not controllers
 
-**Check:** it builds.
+**Check:** it runs, and the template's sample endpoint answers in the browser or Swagger.
 
-## Step B: copy and change (case "9")
+## Step 2: throwaway `GET /ping`
 
-**Goal:** show that copying a struct copies the data,
-but copying a class copies only the reference.
+**Goal:** `/ping/{name}?times=3` returns a JSON object built from both values.
 
-**Steps:**
-- Make `a` as a `PointS` with X = 1 (use an object initializer).
-- `b = a;` then set `b.X = 99;`
-- Print `a.X`.
-- Do the same with `PointC` (`c`, then `d = c`).
+**Use:** a route parameter **(53)**, a query parameter **(54)**, an object returned as JSON **(55)**.
 
-**Before running, guess:** what will each `X` print?
-
-**Check:**
-```
-struct a.X = 1
-class  c.X = 99
-```
+**Check:** `/ping/Ben?times=3` shows JSON containing both. Then delete the endpoint.
