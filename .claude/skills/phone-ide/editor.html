@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Phone code editor</title>
-<meta name="claude:search" content="A small code editor for writing C# on a phone. Pick a file from the list, type in an editor with line numbers and syntax colours, use the symbol keys under it, then save. It looks like a compact version of a desktop code editor, with a light and a dark theme.">
+<meta name="claude:search" content="A small code editor for writing C# on a phone. Pick a file from the list, type with line numbers, syntax colours, auto-indent and word suggestions, use the symbol keys under it, then save. It looks like a compact version of a desktop code editor, with a light and a dark theme.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <style>
 /* VOICE: a quiet working tool, like a desktop code editor shrunk to a phone.
-   IDEA: the editor window itself: tab bar, gutter, status bar.
-   PICTURE: the code editor fills the screen; nothing competes with it.
+   IDEA: the editor window itself: gutter, suggestion strip, status bar.
+   PICTURE: the code fills the screen; nothing competes with it.
    COLOUR and TYPE: editor greys, one blue accent; JetBrains Mono for code, Inter for UI.
-   LAYOUT: file bar, collapsible task, editor, symbol keys, status bar. */
+   LAYOUT: file bar, collapsible task, editor, suggestions, symbol keys, status bar. */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#1e1e1e);--panel:light-dark(#f3f3f3,#252526);--ink:light-dark(#1f1f1f,#d4d4d4);
---mute:light-dark(#6b6b6b,#9d9d9d);--line:light-dark(#dcdcdc,#3a3a3a);--acc:light-dark(#0066b8,#3794ff);
+--mute:light-dark(#6b6b6b,#8a8a8a);--line:light-dark(#dcdcdc,#3a3a3a);--acc:light-dark(#0066b8,#3794ff);
 --accInk:#fff;--kw:light-dark(#0000ff,#569cd6);--str:light-dark(#a31515,#ce9178);--com:light-dark(#008000,#6a9955);
---num:light-dark(#098658,#b5cea8);--typ:light-dark(#267f99,#4ec9b0);--warn:light-dark(#fff4ce,#4b3d10)}
+--num:light-dark(#098658,#b5cea8);--typ:light-dark(#267f99,#4ec9b0);--fn:light-dark(#795e26,#dcdcaa);
+--sel:light-dark(#add6ff,#264f78);--warn:light-dark(#fff4ce,#4b3d10)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -36,21 +36,22 @@ summary{padding:8px 12px;cursor:pointer;color:var(--mute);font-size:14px;min-hei
 #notice{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:var(--warn);font-size:14px}
 #notice[hidden]{display:none}
 #notice button{height:36px;padding:0 12px;font-size:14px}
-#ed{flex:1;position:relative;overflow:hidden}
-#ed .CodeMirror,#ed textarea{position:absolute;inset:0;height:100%;width:100%}
-#ed textarea{border:0;padding:8px;resize:none;background:var(--bg);color:var(--ink);font:15px/1.5 'JetBrains Mono',monospace;tab-size:4}
-.CodeMirror{font:15px/1.5 'JetBrains Mono',ui-monospace,monospace;background:var(--bg);color:var(--ink)}
-.CodeMirror-gutters{background:var(--bg);border-right:1px solid var(--line)}
-.CodeMirror-linenumber{color:var(--mute)}
-.CodeMirror-cursor{border-left:2px solid var(--ink)}
-.CodeMirror-selected,.CodeMirror-focused .CodeMirror-selected{background:light-dark(#add6ff,#264f78)}
-.cm-s-default .cm-keyword{color:var(--kw)}.cm-s-default .cm-string{color:var(--str)}
-.cm-s-default .cm-comment{color:var(--com)}.cm-s-default .cm-number{color:var(--num)}
-.cm-s-default .cm-type,.cm-s-default .cm-variable-3{color:var(--typ)}
-.cm-s-default .cm-def,.cm-s-default .cm-variable,.cm-s-default .cm-property,.cm-s-default .cm-operator{color:var(--ink)}
-.cm-s-default .cm-meta,.cm-s-default .cm-atom{color:var(--kw)}
-.keys{display:flex;gap:6px;overflow-x:auto;padding:6px 8px;background:var(--panel);border-top:1px solid var(--line);scrollbar-width:none}
-.keys button{flex:none;min-width:44px;height:40px;padding:0 10px;font:600 16px 'JetBrains Mono',monospace;touch-action:manipulation}
+/* editor: a native textarea (so long-press copy/paste works) over a coloured copy of the text */
+#ed{flex:1;display:flex;overflow:hidden;position:relative}
+#ed,#ed pre,#ta{font:15px/22px 'JetBrains Mono',ui-monospace,monospace;tab-size:4}
+#gut{flex:none;margin:0;padding:8px 8px 8px 6px;min-width:3.2em;text-align:right;color:var(--mute);border-right:1px solid var(--line);overflow:hidden;white-space:pre;user-select:none}
+#gut>div,#hl{will-change:transform}
+.wrap{flex:1;position:relative;overflow:hidden}
+#hl{position:absolute;top:0;left:0;margin:0;padding:8px 10px;white-space:pre;pointer-events:none;color:var(--ink)}
+#ta{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:8px 10px;border:0;outline:0;resize:none;background:transparent;
+  color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--ink);white-space:pre;overflow:auto;overscroll-behavior:contain}
+#ta::selection{background:var(--sel);color:transparent;-webkit-text-fill-color:transparent}
+.k{color:var(--kw)}.s{color:var(--str)}.c{color:var(--com)}.n{color:var(--num)}.t{color:var(--typ)}.f{color:var(--fn)}
+.row{display:flex;gap:6px;overflow-x:auto;padding:6px 8px;background:var(--panel);border-top:1px solid var(--line);scrollbar-width:none}
+.row button{flex:none;min-width:44px;height:40px;padding:0 10px;font:600 16px 'JetBrains Mono',monospace;touch-action:manipulation}
+#sugg button{font-weight:400;font-size:15px;border-color:var(--acc)}
+#sugg button b{font-weight:600;color:var(--acc)}
+#sugg:empty{display:none}
 #status{padding:4px 12px calc(4px + env(safe-area-inset-bottom));background:var(--acc);color:var(--accInk);font-size:13px;min-height:26px}
 </style>
 </head>
@@ -61,62 +62,143 @@ summary{padding:8px 12px;cursor:pointer;color:var(--mute);font-size:14px;min-hei
 </div>
 <details id="task"><summary>Task</summary><p id="stepText">Loading…</p></details>
 <div id="notice" hidden><span>Claude changed this file.</span><button id="loadRemote">Load Claude's version</button><button id="keepMine">Keep mine</button></div>
-<div id="ed"></div>
-<div class="keys" id="keys" aria-label="Symbol keys"></div>
+<div id="ed">
+  <pre id="gut" aria-hidden="true"><div id="nums">1</div></pre>
+  <div class="wrap"><pre id="hl" aria-hidden="true"></pre><textarea id="ta" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Code"></textarea></div>
+</div>
+<div class="row" id="sugg" aria-label="Suggestions"></div>
+<div class="row" id="keys" aria-label="Symbol keys"></div>
 <div id="status">Connecting…</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
 const sel = $('#file'), st = $('#status'), saveB = $('#save'), stepEl = $('#stepText'), notice = $('#notice');
+const ta = $('#ta'), hl = $('#hl'), nums = $('#nums'), sugg = $('#sugg');
 const store = {
   get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
   set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
   del(k){ try { localStorage.removeItem(k); } catch(e){} }
 };
 let files = {}, cur = null, base = '', remote = null, db = null, saving = false, err = '', loaded = false;
-let cm = null, ta = null;
 
-if (window.CodeMirror) {
-  cm = CodeMirror($('#ed'), {
-    mode: 'text/x-csharp', lineNumbers: true, indentUnit: 4, tabSize: 4,
-    indentWithTabs: false, inputStyle: 'contenteditable', spellcheck: false, autocorrect: false,
-    autocapitalize: false, extraKeys: { Tab: c => c.replaceSelection('    ') }
-  });
-} else {
-  ta = document.createElement('textarea');
-  ta.spellcheck = false; ta.setAttribute('autocapitalize','off'); ta.setAttribute('autocorrect','off');
-  $('#ed').append(ta);
+/* ---------- syntax colours ---------- */
+const KW = new Set(('abstract as async await base bool break case catch char class const continue decimal default delegate do double else enum false finally float for foreach get if in init int interface internal is long namespace new null object out override params private protected public readonly record ref return sealed set static string struct switch this throw true try typeof uint using var virtual void when where while yield').split(' '));
+const esc = s => s.replace(/[&<>]/g, c => c === '&' ? '&amp;' : c === '<' ? '&lt;' : '&gt;');
+const TOK = /(\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|("""[\s\S]*?(?:"""|$)|\$?@?"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?)|(\b\d+(?:\.\d+)?[fFdDmM]?\b)|([A-Za-z_]\w*)/g;
+function colour(src){
+  let out = '', last = 0, m;
+  TOK.lastIndex = 0;
+  while ((m = TOK.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    const w = m[0];
+    let cls = m[1] ? 'c' : m[2] ? 's' : m[3] ? 'n' : '';
+    if (m[4]) {
+      if (KW.has(w)) cls = 'k';
+      else if (/^\s*\(/.test(src.slice(TOK.lastIndex, TOK.lastIndex + 8))) cls = 'f';
+      else if (/^[A-Z]/.test(w)) cls = 't';
+    }
+    out += cls ? '<span class="' + cls + '">' + esc(w) + '</span>' : esc(w);
+    last = TOK.lastIndex;
+  }
+  return out + esc(src.slice(last)) + '\n ';
 }
-const getV = () => cm ? cm.getValue() : ta.value;
-const setV = v => { if (cm) { cm.setValue(v); cm.clearHistory(); } else ta.value = v; };
-const dirty = () => !!cur && getV() !== base;
+let lines = 0, raf = 0;
+function render(){
+  raf = 0;
+  const v = ta.value;
+  hl.innerHTML = colour(v);
+  const n = v.split('\n').length;
+  if (n !== lines) { lines = n; nums.textContent = Array.from({length: n}, (_, i) => i + 1).join('\n'); }
+  sync();
+}
+const queue = () => { if (!raf) raf = requestAnimationFrame(render); };
+function sync(){
+  hl.style.transform = 'translate(' + (-ta.scrollLeft) + 'px,' + (-ta.scrollTop) + 'px)';
+  nums.style.transform = 'translateY(' + (-ta.scrollTop) + 'px)';
+}
+ta.addEventListener('scroll', sync, { passive: true });
 
-function insert(t){
-  if (cm) { cm.replaceSelection(t); cm.focus(); }
-  else { ta.setRangeText(t, ta.selectionStart, ta.selectionEnd, 'end'); ta.focus(); }
+/* ---------- editing ---------- */
+const getV = () => ta.value;
+function setV(v){ ta.value = v; ta.scrollTop = 0; ta.scrollLeft = 0; render(); showSugg(); }
+const dirty = () => !!cur && getV() !== base;
+function insert(t, from, to){
+  ta.focus();
+  if (from != null) ta.setSelectionRange(from, to);
+  let ok = false;
+  try { ok = document.execCommand('insertText', false, t); } catch(e){}
+  if (!ok) { ta.setRangeText(t, ta.selectionStart, ta.selectionEnd, 'end'); }
   onEdit();
 }
 function onEdit(){
+  queue(); showSugg();
   if (!cur) return;
   err = '';
   if (dirty()) store.set('draft:' + cur, getV()); else store.del('draft:' + cur);
   paint();
 }
-function paint(){
-  saveB.disabled = !db || !cur || !dirty() || saving;
-  st.textContent = err ? err
-    : !db ? 'Connecting…'
-    : !loaded ? 'Loading files…'
-    : !cur ? 'No files yet. Ask Claude to load them.'
-    : saving ? 'Saving…'
-    : dirty() ? 'Unsaved changes'
-    : 'Saved. Tell Claude "check it".';
-}
-if (cm) cm.on('change', (c, ch) => { if (ch.origin !== 'setValue') onEdit(); });
-else ta.addEventListener('input', onEdit);
+ta.addEventListener('input', onEdit);
+ta.addEventListener('keydown', e => {
+  if (e.key === 'Tab') { e.preventDefault(); insert('    '); }
+  else if (e.key === 'Enter' && !e.isComposing) {
+    const p = ta.selectionStart, v = ta.value;
+    const lineStart = v.lastIndexOf('\n', p - 1) + 1;
+    let ind = (v.slice(lineStart, p).match(/^[ \t]*/) || [''])[0];
+    if (/\{\s*$/.test(v.slice(lineStart, p))) ind += '    ';
+    e.preventDefault(); insert('\n' + ind);
+  }
+  else if (e.key === '}' ) {
+    const p = ta.selectionStart, v = ta.value, lineStart = v.lastIndexOf('\n', p - 1) + 1;
+    const before = v.slice(lineStart, p);
+    if (/^ {4,}$/.test(before) && p === ta.selectionEnd) { e.preventDefault(); insert('}', p - 4, p); }
+  }
+});
+ta.addEventListener('click', showSugg);
+ta.addEventListener('keyup', e => { if (/^Arrow|Home|End/.test(e.key)) showSugg(); });
 
+/* ---------- suggestions ---------- */
+const LIB = ('Console.WriteLine Console.Write Console.ReadLine Math.Min Math.Max Math.Round Math.Abs string.Join string.IsNullOrEmpty ' +
+  'double.Parse double.TryParse int.Parse int.TryParse DateTime.Today DateTime.Now DateTime.Parse Enum.Parse File.Exists ' +
+  'File.ReadAllLinesAsync File.WriteAllLinesAsync List Dictionary KeyValuePair ArgumentException Exception ToString ToUpper ToLower ' +
+  'Trim Split Add Remove Contains ContainsKey Count Where Select Sum Max Min Average ToList GroupBy OrderBy OrderByDescending First Any ' +
+  'namespace public private protected static class struct interface record enum string double bool return foreach while switch case ' +
+  'break continue default new override virtual abstract readonly async await Task').split(' ');
+let words = LIB.slice();
+function learn(){
+  const seen = new Set(LIB);
+  Object.values(files).forEach(f => (f.content.match(/[A-Za-z_]\w{2,}/g) || []).forEach(w => seen.add(w)));
+  words = [...seen];
+}
+function token(){
+  if (ta.selectionStart !== ta.selectionEnd) return null;
+  const p = ta.selectionStart, m = ta.value.slice(Math.max(0, p - 60), p).match(/[A-Za-z_][\w.]*$/);
+  return m ? { text: m[0], end: p } : null;
+}
+function matches(tok){
+  const out = [], low = tok.toLowerCase(), seg = tok.slice(tok.lastIndexOf('.') + 1), segLow = seg.toLowerCase();
+  const add = (w, rep) => { if (w !== rep && !out.some(o => o.w === w)) out.push({ w, rep }); };
+  if (tok.length >= 2) words.forEach(w => { if (w.toLowerCase().startsWith(low)) add(w, tok); });
+  if (tok.includes('.') && seg.length >= 1) words.forEach(w => { if (!w.includes('.') && w.toLowerCase().startsWith(segLow)) add(w, seg); });
+  const r = w => { const i = LIB.indexOf(w); return i < 0 ? 999 : i; };
+  return out.sort((a, b) => (b.w.startsWith(b.rep) - a.w.startsWith(a.rep)) || r(a.w) - r(b.w) || a.w.length - b.w.length).slice(0, 8);
+}
+function showSugg(){
+  sugg.textContent = '';
+  const t = token();
+  if (!t) return;
+  matches(t.text).forEach(({ w, rep }) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    const bold = document.createElement('b');
+    bold.textContent = w.slice(0, rep.length); b.append(bold, w.slice(rep.length));
+    const go = e => { e.preventDefault(); insert(w, t.end - rep.length, t.end); };
+    b.addEventListener('touchstart', go, { passive: false });
+    b.addEventListener('mousedown', go);
+    sugg.append(b);
+  });
+}
+
+/* ---------- symbol keys ---------- */
 const KEYS = ['Tab','{','}','(',')',';','"','=','<','>','[',']','.',',','+','-','!','&','|','$','_',':','?','\'','/'];
 const keys = $('#keys');
 KEYS.forEach(k => {
@@ -128,13 +210,22 @@ KEYS.forEach(k => {
   keys.append(b);
 });
 
+/* ---------- files and saving ---------- */
+function paint(){
+  saveB.disabled = !db || !cur || !dirty() || saving;
+  st.textContent = err ? err
+    : !db ? 'Connecting…'
+    : !loaded ? 'Loading files…'
+    : !cur ? 'No files yet. Ask Claude to load them.'
+    : saving ? 'Saving…'
+    : dirty() ? 'Unsaved changes'
+    : 'Saved. Tell Claude "check it".';
+}
 const sortedIds = () => Object.keys(files).sort((a, b) =>
   (files[a].order - files[b].order) || files[a].path.localeCompare(files[b].path));
-
 function renderSel(){
-  const ids = sortedIds();
   sel.textContent = '';
-  ids.forEach(id => {
+  sortedIds().forEach(id => {
     const o = document.createElement('option');
     o.value = id;
     o.textContent = files[id].path + (store.get('draft:' + id) != null ? '  •' : '');
@@ -142,7 +233,6 @@ function renderSel(){
   });
   if (cur) sel.value = cur;
 }
-
 function open(id){
   cur = id; remote = null; notice.hidden = true; err = '';
   base = files[id] ? files[id].content : '';
@@ -153,7 +243,6 @@ function open(id){
   paint();
 }
 sel.addEventListener('change', () => { if (files[sel.value]) open(sel.value); });
-
 $('#loadRemote').addEventListener('click', () => {
   if (remote == null) return;
   base = remote; remote = null; setV(base); store.del('draft:' + cur);
@@ -163,7 +252,6 @@ $('#keepMine').addEventListener('click', () => {
   if (remote != null) base = remote;
   remote = null; notice.hidden = true; paint();
 });
-
 async function save(){
   if (!db || !cur || !dirty() || saving) return;
   const v = getV(), prev = base, f = files[cur];
@@ -180,7 +268,6 @@ saveB.addEventListener('click', save);
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save(); }
 });
-
 function onFiles(snap){
   clearTimeout(timer);
   const next = {};
@@ -189,7 +276,7 @@ function onFiles(snap){
     next[s.id] = { path: String(d.path || s.id), content: String(d.content ?? ''), order: Number(d.order ?? 999) };
   });
   files = next; loaded = true;
-  renderSel();
+  learn(); renderSel();
   if (!cur || !files[cur]) {
     const want = store.get('cur'), ids = sortedIds();
     if (ids.length) open(files[want] ? want : ids[0]); else { cur = null; setV(''); paint(); }
@@ -204,7 +291,7 @@ function onFiles(snap){
 }
 
 const timer = setTimeout(() => { if (!loaded) { err = "Can't reach your saved files. Reload the page."; paint(); } }, 10000);
-paint();
+render(); paint();
 const use = window.claude && window.claude.use;
 if (!use) { err = 'Open this page on claude.ai to save files.'; paint(); }
 else use('db').then(d => {
