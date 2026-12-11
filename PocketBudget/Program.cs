@@ -262,14 +262,14 @@ do
             case "9" : { Console.WriteLine("Value vs reference demo");
             PointS a = new PointS();
             a.X =7;
-            PointS t = a;
-            a.X=9;
-            Console.WriteLine(t.X);
+        
+            Helper.ChangeS(a);
+            Console.WriteLine(a.X);
             PointC c =new PointC();
             c.X =11;
-            PointC d =c;
-            c.X =12;
-            Console.WriteLine(d.X);
+            
+            Helper.ChangeC(c);
+            Console.WriteLine(c.X);
             break;
             }
             case "0" :  Console.WriteLine("Quit");break;
