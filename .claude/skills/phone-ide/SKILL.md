@@ -24,6 +24,23 @@ Teaching rules still come from the `teach` skill. This skill covers the editing 
 - **Typed code**: they'll often say where it goes ("in Points.cs", "case 9").
   If it's unclear where it goes, ask in one line.
 
+## Phone code editor (preferred)
+
+A private claude.ai page the user types code into. No GitHub sign-in needed.
+- Link: https://claude.ai/artifact/8jCiFHQHq8JNarLNfTP4a6 (slug `3e946d1b-f478-4518-89b4-2039408e997b`)
+- Page source: `editor.html` in this folder. Republish it with publish_files if you change it.
+- Data lives in the page's db (artifact db tools: `db_list`, `db_get`, `db_write`):
+  - `files/<id>`: `{path, content, order, by}`. id = path with non-word chars as `_`,
+    e.g. `PocketBudget/Points.cs` → `PocketBudget_Points_cs`. `order` 0 shows first.
+    `by` is `"claude"` when you write it, `"you"` when the user saved it.
+  - `meta/step`: `{text}`, the current task, shown under "Task". Keep it short.
+- **Start of session:** write each file the step needs, from the repo, to `files/`.
+  Writes to an existing doc need `ifVersion` (from `db_list`). Add any new file empty.
+  Update `meta/step` with the step's goal and hints, then give the user the link.
+- **"check it":** `db_list files`, and for each doc with `by: "you"`, write its `content`
+  to the repo file at `path` **exactly** (keep the user's mistakes). Then review it per
+  the teach skill, then commit and push as below.
+
 ## When the user edits on GitHub instead
 
 The user may edit in a browser editor (github.dev or the GitHub site) and commit to `main`.

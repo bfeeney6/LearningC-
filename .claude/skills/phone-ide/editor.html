@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phone code editor</title>
+<meta name="claude:search" content="A small code editor for writing C# on a phone. Pick a file from the list, type in an editor with line numbers and syntax colours, use the symbol keys under it, then save. It looks like a compact version of a desktop code editor, with a light and a dark theme.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<style>
+/* VOICE: a quiet working tool, like a desktop code editor shrunk to a phone.
+   IDEA: the editor window itself: tab bar, gutter, status bar.
+   PICTURE: the code editor fills the screen; nothing competes with it.
+   COLOUR and TYPE: editor greys, one blue accent; JetBrains Mono for code, Inter for UI.
+   LAYOUT: file bar, collapsible task, editor, symbol keys, status bar. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1e1e1e);--panel:light-dark(#f3f3f3,#252526);--ink:light-dark(#1f1f1f,#d4d4d4);
+--mute:light-dark(#6b6b6b,#9d9d9d);--line:light-dark(#dcdcdc,#3a3a3a);--acc:light-dark(#0066b8,#3794ff);
+--accInk:#fff;--kw:light-dark(#0000ff,#569cd6);--str:light-dark(#a31515,#ce9178);--com:light-dark(#008000,#6a9955);
+--num:light-dark(#098658,#b5cea8);--typ:light-dark(#267f99,#4ec9b0);--warn:light-dark(#fff4ce,#4b3d10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+.bar{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+select,button{font:inherit;font-size:16px;color:var(--ink)}
+select{flex:1;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-family:'JetBrains Mono',monospace;font-size:15px}
+button{height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#save{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:600}
+#save:disabled{opacity:.45;cursor:default}
+details{background:var(--panel);border-bottom:1px solid var(--line)}
+summary{padding:8px 12px;cursor:pointer;color:var(--mute);font-size:14px;min-height:36px}
+#stepText{margin:0;padding:0 12px 10px;white-space:pre-wrap;font-size:14px;max-height:30vh;overflow:auto}
+#notice{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:var(--warn);font-size:14px}
+#notice[hidden]{display:none}
+#notice button{height:36px;padding:0 12px;font-size:14px}
+#ed{flex:1;position:relative;overflow:hidden}
+#ed .CodeMirror,#ed textarea{position:absolute;inset:0;height:100%;width:100%}
+#ed textarea{border:0;padding:8px;resize:none;background:var(--bg);color:var(--ink);font:15px/1.5 'JetBrains Mono',monospace;tab-size:4}
+.CodeMirror{font:15px/1.5 'JetBrains Mono',ui-monospace,monospace;background:var(--bg);color:var(--ink)}
+.CodeMirror-gutters{background:var(--bg);border-right:1px solid var(--line)}
+.CodeMirror-linenumber{color:var(--mute)}
+.CodeMirror-cursor{border-left:2px solid var(--ink)}
+.CodeMirror-selected,.CodeMirror-focused .CodeMirror-selected{background:light-dark(#add6ff,#264f78)}
+.cm-s-default .cm-keyword{color:var(--kw)}.cm-s-default .cm-string{color:var(--str)}
+.cm-s-default .cm-comment{color:var(--com)}.cm-s-default .cm-number{color:var(--num)}
+.cm-s-default .cm-type,.cm-s-default .cm-variable-3{color:var(--typ)}
+.cm-s-default .cm-def,.cm-s-default .cm-variable,.cm-s-default .cm-property,.cm-s-default .cm-operator{color:var(--ink)}
+.cm-s-default .cm-meta,.cm-s-default .cm-atom{color:var(--kw)}
+.keys{display:flex;gap:6px;overflow-x:auto;padding:6px 8px;background:var(--panel);border-top:1px solid var(--line);scrollbar-width:none}
+.keys button{flex:none;min-width:44px;height:40px;padding:0 10px;font:600 16px 'JetBrains Mono',monospace;touch-action:manipulation}
+#status{padding:4px 12px calc(4px + env(safe-area-inset-bottom));background:var(--acc);color:var(--accInk);font-size:13px;min-height:26px}
+</style>
+</head>
+<body>
+<div class="bar">
+  <select id="file" aria-label="File"><option>Loading files…</option></select>
+  <button id="save" disabled>Save</button>
+</div>
+<details id="task"><summary>Task</summary><p id="stepText">Loading…</p></details>
+<div id="notice" hidden><span>Claude changed this file.</span><button id="loadRemote">Load Claude's version</button><button id="keepMine">Keep mine</button></div>
+<div id="ed"></div>
+<div class="keys" id="keys" aria-label="Symbol keys"></div>
+<div id="status">Connecting…</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const sel = $('#file'), st = $('#status'), saveB = $('#save'), stepEl = $('#stepText'), notice = $('#notice');
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+let files = {}, cur = null, base = '', remote = null, db = null, saving = false, err = '', loaded = false;
+let cm = null, ta = null;
+
+if (window.CodeMirror) {
+  cm = CodeMirror($('#ed'), {
+    mode: 'text/x-csharp', lineNumbers: true, indentUnit: 4, tabSize: 4,
+    indentWithTabs: false, inputStyle: 'contenteditable', spellcheck: false, autocorrect: false,
+    autocapitalize: false, extraKeys: { Tab: c => c.replaceSelection('    ') }
+  });
+} else {
+  ta = document.createElement('textarea');
+  ta.spellcheck = false; ta.setAttribute('autocapitalize','off'); ta.setAttribute('autocorrect','off');
+  $('#ed').append(ta);
+}
+const getV = () => cm ? cm.getValue() : ta.value;
+const setV = v => { if (cm) { cm.setValue(v); cm.clearHistory(); } else ta.value = v; };
+const dirty = () => !!cur && getV() !== base;
+
+function insert(t){
+  if (cm) { cm.replaceSelection(t); cm.focus(); }
+  else { ta.setRangeText(t, ta.selectionStart, ta.selectionEnd, 'end'); ta.focus(); }
+  onEdit();
+}
+function onEdit(){
+  if (!cur) return;
+  err = '';
+  if (dirty()) store.set('draft:' + cur, getV()); else store.del('draft:' + cur);
+  paint();
+}
+function paint(){
+  saveB.disabled = !db || !cur || !dirty() || saving;
+  st.textContent = err ? err
+    : !db ? 'Connecting…'
+    : !loaded ? 'Loading files…'
+    : !cur ? 'No files yet. Ask Claude to load them.'
+    : saving ? 'Saving…'
+    : dirty() ? 'Unsaved changes'
+    : 'Saved. Tell Claude "check it".';
+}
+if (cm) cm.on('change', (c, ch) => { if (ch.origin !== 'setValue') onEdit(); });
+else ta.addEventListener('input', onEdit);
+
+const KEYS = ['Tab','{','}','(',')',';','"','=','<','>','[',']','.',',','+','-','!','&','|','$','_',':','?','\'','/'];
+const keys = $('#keys');
+KEYS.forEach(k => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = k;
+  const go = e => { e.preventDefault(); insert(k === 'Tab' ? '    ' : k); };
+  b.addEventListener('touchstart', go, { passive: false });
+  b.addEventListener('mousedown', go);
+  keys.append(b);
+});
+
+const sortedIds = () => Object.keys(files).sort((a, b) =>
+  (files[a].order - files[b].order) || files[a].path.localeCompare(files[b].path));
+
+function renderSel(){
+  const ids = sortedIds();
+  sel.textContent = '';
+  ids.forEach(id => {
+    const o = document.createElement('option');
+    o.value = id;
+    o.textContent = files[id].path + (store.get('draft:' + id) != null ? '  •' : '');
+    sel.append(o);
+  });
+  if (cur) sel.value = cur;
+}
+
+function open(id){
+  cur = id; remote = null; notice.hidden = true; err = '';
+  base = files[id] ? files[id].content : '';
+  const d = store.get('draft:' + id);
+  setV(d != null && d !== base ? d : base);
+  store.set('cur', id);
+  sel.value = id;
+  paint();
+}
+sel.addEventListener('change', () => { if (files[sel.value]) open(sel.value); });
+
+$('#loadRemote').addEventListener('click', () => {
+  if (remote == null) return;
+  base = remote; remote = null; setV(base); store.del('draft:' + cur);
+  notice.hidden = true; renderSel(); paint();
+});
+$('#keepMine').addEventListener('click', () => {
+  if (remote != null) base = remote;
+  remote = null; notice.hidden = true; paint();
+});
+
+async function save(){
+  if (!db || !cur || !dirty() || saving) return;
+  const v = getV(), prev = base, f = files[cur];
+  saving = true; base = v; err = ''; paint();
+  try {
+    await db.doc('files/' + cur).set({ path: f.path, content: v, order: f.order, by: 'you', savedAt: new Date().toISOString() });
+    store.del('draft:' + cur); renderSel();
+  } catch (e) {
+    base = prev; err = 'Save failed. Try again. (' + (e && e.message || e) + ')';
+  }
+  saving = false; paint();
+}
+saveB.addEventListener('click', save);
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save(); }
+});
+
+function onFiles(snap){
+  clearTimeout(timer);
+  const next = {};
+  snap.docs.forEach(s => {
+    const d = s.data() || {};
+    next[s.id] = { path: String(d.path || s.id), content: String(d.content ?? ''), order: Number(d.order ?? 999) };
+  });
+  files = next; loaded = true;
+  renderSel();
+  if (!cur || !files[cur]) {
+    const want = store.get('cur'), ids = sortedIds();
+    if (ids.length) open(files[want] ? want : ids[0]); else { cur = null; setV(''); paint(); }
+    return;
+  }
+  const nb = files[cur].content;
+  if (nb !== base) {
+    if (!dirty() || getV() === nb) { base = nb; if (getV() !== nb) setV(nb); store.del('draft:' + cur); }
+    else { remote = nb; notice.hidden = false; }
+  }
+  paint();
+}
+
+const timer = setTimeout(() => { if (!loaded) { err = "Can't reach your saved files. Reload the page."; paint(); } }, 10000);
+paint();
+const use = window.claude && window.claude.use;
+if (!use) { err = 'Open this page on claude.ai to save files.'; paint(); }
+else use('db').then(d => {
+  if (!d) { err = 'Sign in to claude.ai to save files.'; paint(); return; }
+  db = d; paint();
+  db.collection('files').onSnapshot(onFiles, e => { err = 'Could not load files: ' + (e && e.message || e); paint(); });
+  db.doc('meta/step').onSnapshot(s => {
+    stepEl.textContent = s.exists ? String((s.data() || {}).text || '') : 'No task yet.';
+  }, () => { stepEl.textContent = 'Could not load the task.'; });
+}).catch(e => { err = 'Could not connect: ' + (e && e.message || e); paint(); });
+}
+</script>
+</body>
+</html>
