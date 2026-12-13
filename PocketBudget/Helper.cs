@@ -15,11 +15,11 @@ public static class Helper{
     {
         counter++;
     }
-    public static ChangeS(PointS p){
+    public static void ChangeS(PointS p){
         p.X=100;
         }
         
-    public static ChangeC(PointC g){
+    public static void ChangeC(PointC g){
         g.X=100;
         }
 }
