@@ -1,20 +1,18 @@
-# Project 2 Part A: the WorkoutLog project
+# Project 2 Part C: endpoints
 
-## Step 1: create the project
+## Step 6A: DTOs for Workout
 
-- **Goal:** a new minimal-API project called `WorkoutLog` at the repo root.
-- **Use:** `dotnet new webapi` (lesson 52), or Visual Studio.
+- **Goal:** classes the API sends and receives instead of entities.
+- **Use:** records (lesson 70). Put them in a `Dtos/` folder.
+  - `WorkoutDto`: what GET returns (Id, Date, Name, DurationMinutes, Notes).
+  - `CreateWorkoutDto`: what POST receives (no Id, as the database makes it).
 - **Hints:**
-  - Run it from the repo root, not inside `PocketBudget/`.
-  - Minimal APIs, not controllers.
-  - Then run it with `dotnet run --project WorkoutLog`.
+  - A positional record fits on one line.
+  - Leave out `Exercises` for now.
 
-**Check:** the terminal shows `Now listening on: http://localhost:<port>`.
-`<port>` is a placeholder, so your number will differ.
-The template's sample endpoint answers in the browser.
+**Check:** builds with no errors.
 
-## Step 2 (next): a throwaway `GET /ping`
+## Step 6B (next): DTOs for Exercise
 
-- **Goal:** `/ping/{name}?times=3` returns a JSON object.
-- **Use:** a route parameter, a query parameter, and return an anonymous object (lessons 53–55).
-- Delete it once it works.
+- Same idea: `ExerciseDto` and `CreateExerciseDto`.
+- Think: does the create DTO need `WorkoutId`? (It'll come from the URL.)
