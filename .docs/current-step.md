@@ -1,18 +1,23 @@
-# Project 2 Part C: endpoints
+# Project 2 Part C: item 7, Workout endpoints
 
-## Step 6A: DTOs for Workout
+## Step 7B check: run it
 
-- **Goal:** classes the API sends and receives instead of entities.
-- **Use:** records (lesson 70). Put them in a `Dtos/` folder.
-  - `WorkoutDto`: what GET returns (Id, Date, Name, DurationMinutes, Notes).
-  - `CreateWorkoutDto`: what POST receives (no Id, as the database makes it).
+- Start the app in VS.
+- Browse to `https://localhost:7014/workouts/1`.
+
+**Check:** `404` (no workouts yet). Then `/workouts` still shows `[]`.
+
+## Step 7C: POST /workouts
+
+- **Goal:** create a workout from a `CreateWorkoutDto` and return 201.
+- **Use:**
+  - `CreateWorkoutDto dto` as a lambda parameter (lesson 58).
+  - `new Workout { ... }` from the dto's values.
+  - `Add` + `await SaveChangesAsync()` (65).
+  - `TypedResults.Created($"/workouts/{id}", <aWorkoutDto>)` (60).
 - **Hints:**
-  - A positional record fits on one line.
-  - Leave out `Exercises` for now.
+  - The `Id` only exists *after* `SaveChangesAsync`.
+  - Return type: `Task<Created<WorkoutDto>>`.
 
-**Check:** builds with no errors.
-
-## Step 6B (next): DTOs for Exercise
-
-- Same idea: `ExerciseDto` and `CreateExerciseDto`.
-- Think: does the create DTO need `WorkoutId`? (It'll come from the URL.)
+**Check:** POST via `WorkoutLog.http`, then expect 201 + a Location header.
+Then GET `/workouts` lists it.

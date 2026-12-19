@@ -1,0 +1,1 @@
+public record CreateExerciseDto( string Name,int Sets, int Reps,double WeightKg);
