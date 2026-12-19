@@ -4,3 +4,58 @@ GET {{WorkoutLog_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+POST {{WorkoutLog_HostAddress}}/workouts
+Content-Type: application/json
+
+{ "date": "2026-12-19", "name": "Legs", "durationMinutes": 45, "notes": null }
+
+###
+
+PUT {{WorkoutLog_HostAddress}}/workouts/1
+Content-Type: application/json
+
+{ "date": "2026-12-19", "name": "Legs and Core", "durationMinutes": 60, "notes": "felt good" }
+
+###
+
+GET {{WorkoutLog_HostAddress}}/workouts/1
+
+###
+
+PUT {{WorkoutLog_HostAddress}}/workouts/999
+Content-Type: application/json
+
+{ "date": "2026-12-19", "name": "Nope", "durationMinutes": 10, "notes": null }
+
+###
+
+POST {{WorkoutLog_HostAddress}}/workouts
+Content-Type: application/json
+
+{ "date": "2026-12-19", "name": "Throwaway", "durationMinutes": 5, "notes": null }
+
+###
+
+# Change 2 to the id from the POST Location header
+DELETE {{WorkoutLog_HostAddress}}/workouts/2
+
+###
+
+GET {{WorkoutLog_HostAddress}}/workouts/2
+
+###
+
+DELETE {{WorkoutLog_HostAddress}}/workouts/999
+
+###
+
+# --- Exercises ---
+
+GET {{WorkoutLog_HostAddress}}/workouts/1/exercises
+
+###
+
+GET {{WorkoutLog_HostAddress}}/workouts/999/exercises
+
+###

@@ -12,5 +12,12 @@ public class Workout
     public int DurationMinutes{get;set;}
     public string? Notes{get;set;}
     public List<Exercise>Exercises{get;set;}=new List<Exercise>();
+    public Workout(DateTime date, string name, int durationMinutes, string? notes)
+    {
+        Date = date;
+        Name = name;
+        DurationMinutes=durationMinutes ;
+        Notes = notes;
+    }
 }
 

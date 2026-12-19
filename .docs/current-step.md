@@ -1,23 +1,21 @@
-# Project 2 Part C: item 7, Workout endpoints
+# Project 2 Part C: item 8, Exercise endpoints
 
-## Step 7B check: run it
+## Step 8B: POST /workouts/{workoutId}/exercises
 
-- Start the app in VS.
-- Browse to `https://localhost:7014/workouts/1`.
-
-**Check:** `404` (no workouts yet). Then `/workouts` still shows `[]`.
-
-## Step 7C: POST /workouts
-
-- **Goal:** create a workout from a `CreateWorkoutDto` and return 201.
+- **Goal:** add an exercise to a workout; 201, or 404 if the workout doesn't exist.
 - **Use:**
-  - `CreateWorkoutDto dto` as a lambda parameter (lesson 58).
-  - `new Workout { ... }` from the dto's values.
-  - `Add` + `await SaveChangesAsync()` (65).
-  - `TypedResults.Created($"/workouts/{id}", <aWorkoutDto>)` (60).
+  - `int workoutId` from the route, plus `CreateExerciseDto dto` from the body.
+  - The parent check, like 8A.
+  - Build an `Exercise`, with `WorkoutId = workoutId` (from the route, not the dto).
+  - `Add` + `SaveChangesAsync`, then map to `ExerciseDto`.
+  - `TypedResults.Created(<url>, <dto>)`.
 - **Hints:**
-  - The `Id` only exists *after* `SaveChangesAsync`.
-  - Return type: `Task<Created<WorkoutDto>>`.
+  - `Exercise` has no constructor: use an object initializer `{ ... }`.
+  - URL: `$"/workouts/{workoutId}/exercises/{<newId>}"`.
+  - Return type: `Task<Results<Created<ExerciseDto>, NotFound>>`.
 
-**Check:** POST via `WorkoutLog.http`, then expect 201 + a Location header.
-Then GET `/workouts` lists it.
+**Check:** I'll add the tests to `WorkoutLog.http`.
+
+## Step 8C (next): DELETE /workouts/{workoutId}/exercises/{id}
+
+- 404 if the exercise is missing *or* belongs to a different workout.

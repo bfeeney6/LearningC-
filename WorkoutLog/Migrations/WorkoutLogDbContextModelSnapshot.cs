@@ -50,7 +50,7 @@ namespace WorkoutLog.Migrations
 
                     b.HasIndex("WorkoutId");
 
-                    b.ToTable("Exercise");
+                    b.ToTable("Exercises");
                 });
 
             modelBuilder.Entity("Workout", b =>
