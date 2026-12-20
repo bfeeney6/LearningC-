@@ -95,3 +95,117 @@ DELETE {{WorkoutLog_HostAddress}}/workouts/1/exercises/1
 GET {{WorkoutLog_HostAddress}}/workouts/1/exercises
 
 ###
+
+# --- 9A: filter ---
+
+# expect only workouts with 'leg' in the name
+GET {{WorkoutLog_HostAddress}}/workouts?name=leg
+
+###
+
+# expect []
+GET {{WorkoutLog_HostAddress}}/workouts?name=zzz
+
+###
+
+# no filter: expect all
+GET {{WorkoutLog_HostAddress}}/workouts
+
+###
+
+# --- 9B: sort (run these two POSTs once first) ---
+
+POST {{WorkoutLog_HostAddress}}/workouts
+Content-Type: application/json
+
+{ "date": "2026-12-01", "name": "Push", "durationMinutes": 90, "notes": null }
+
+###
+
+POST {{WorkoutLog_HostAddress}}/workouts
+Content-Type: application/json
+
+{ "date": "2026-12-10", "name": "Pull", "durationMinutes": 20, "notes": null }
+
+###
+
+# expect oldest date first: Push, Pull, Legs and Core
+GET {{WorkoutLog_HostAddress}}/workouts?sortBy=date
+
+###
+
+# expect shortest first: Pull, Legs and Core, Push
+GET {{WorkoutLog_HostAddress}}/workouts?sortBy=duration
+
+###
+
+# expect Id order
+GET {{WorkoutLog_HostAddress}}/workouts
+
+###
+
+# filter + sort: expect Push, Pull
+GET {{WorkoutLog_HostAddress}}/workouts?name=pu&sortBy=date
+
+###
+
+# --- 9C: paging (3 workouts: ids 1, 3, 4) ---
+
+# expect 1, 3
+GET {{WorkoutLog_HostAddress}}/workouts?page=1&pageSize=2
+
+###
+
+# expect 4
+GET {{WorkoutLog_HostAddress}}/workouts?page=2&pageSize=2
+
+###
+
+# expect []
+GET {{WorkoutLog_HostAddress}}/workouts?page=5&pageSize=2
+
+###
+
+# expect 400
+GET {{WorkoutLog_HostAddress}}/workouts?page=0
+
+###
+
+# expect 400
+GET {{WorkoutLog_HostAddress}}/workouts?pageSize=51
+
+###
+
+# --- 10A: attribute validation ---
+
+# expect 400: empty name, duration 0
+POST {{WorkoutLog_HostAddress}}/workouts
+Content-Type: application/json
+
+{ "date": "2026-12-19", "name": "", "durationMinutes": 0, "notes": null }
+
+###
+
+# expect 400: name over 50 chars
+PUT {{WorkoutLog_HostAddress}}/workouts/1
+Content-Type: application/json
+
+{ "date": "2026-12-19", "name": "This name is far too long for the fifty character limit", "durationMinutes": 60, "notes": null }
+
+###
+
+# expect 400: sets 0, reps 500
+POST {{WorkoutLog_HostAddress}}/workouts/1/exercises
+Content-Type: application/json
+
+{ "name": "Bench", "sets": 0, "reps": 500, "weightKg": 60 }
+
+###
+
+# expect 201 (valid)
+POST {{WorkoutLog_HostAddress}}/workouts/1/exercises
+Content-Type: application/json
+
+{ "name": "Bench", "sets": 3, "reps": 8, "weightKg": 60 }
+
+###

@@ -1,17 +1,22 @@
-# Project 2 Part C: item 8, Exercise endpoints
+# Project 2 Part C: item 10, validation
 
-## Step 8C: DELETE /workouts/{workoutId}/exercises/{id}
+Two steps: 10A attribute validation, 10B a manual check.
 
-- **Goal:** delete one exercise. 204 if deleted, otherwise 404.
-- **404 when:**
-  - the exercise doesn't exist, **or**
-  - it belongs to a different workout (`WorkoutId != workoutId`).
+## Step 10A: attributes on the create DTOs
+
+- **Goal:** bad POST/PUT bodies get an automatic 400, before your code runs.
+- **Rules:**
+  - `CreateWorkoutDto`: Name required, max 50. DurationMinutes 1 to 600. Notes max 500.
+  - `CreateExerciseDto`: Name required, max 50. Sets 1-20, Reps 1-100, WeightKg 0-500.
 - **Use:**
-  - `int workoutId` and `int id` from the route.
-  - `FindAsync` on `Exercises`, then `Remove` + `SaveChangesAsync`, like 7E.
+  - `[Required]`, `[MaxLength(...)]`, `[Range(min, max)]` on the record parameters.
+  - `builder.Services.AddValidation();` in `WorkoutLog/Program.cs`.
 - **Hints:**
-  - Route: `"/{id}"` (the group already has `/workouts/{workoutId}/exercises`).
-  - One `if` with `||` can cover both 404 cases.
-  - Return type: same as your Workout DELETE.
+  - Attributes go right before each parameter, inside the `( )`.
+  - They need `using System.ComponentModel.DataAnnotations;`.
 
-**Check:** I'll add the tests to `WorkoutLog.http`.
+**Check:** tests are in `WorkoutLog.http` (expect 400 with an `errors` list).
+
+## Step 10B (next): a manual check
+
+- POST a workout with a `Date` in the future -> 400 ProblemDetails.

@@ -23,11 +23,21 @@ public static class ExerciseEndpoints
                 return TypedResults.NotFound();
             }
             Exercise ex = new Exercise(dto.Name, dto.Sets, dto.Reps, dto.WeightKg, workoutId);
-            workout.Exercises.Add(ex);
             dbContext.Exercises.Add(ex);
             await dbContext.SaveChangesAsync();
             ExerciseDto exDto = new ExerciseDto(ex.Id, ex.Name, ex.Sets, ex.Reps, ex.WeightKg, ex.WorkoutId);
             return TypedResults.Created($"/workouts/{workoutId}/exercises/{ex.Id}", exDto);
+        });
+        exerciseGroup.MapDelete("/{id}", async Task<Results<NoContent, NotFound>>(WorkoutLogDbContext dbContext, int workoutId, int id) =>
+        {
+            var ex = await dbContext.Exercises.FindAsync(id);
+            if (ex == null||ex.WorkoutId!=workoutId)
+            {
+                return TypedResults.NotFound();
+            }
+            dbContext.Exercises.Remove(ex);
+            await dbContext.SaveChangesAsync();
+            return TypedResults.NoContent();
         });
     }
 }

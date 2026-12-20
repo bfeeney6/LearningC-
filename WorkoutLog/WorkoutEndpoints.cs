@@ -1,5 +1,6 @@
 
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 public static class WorkoutEndpoints
@@ -7,11 +8,33 @@ public static class WorkoutEndpoints
     public static void MapWorkoutEndpoints(this IEndpointRouteBuilder app )
     {
        var workoutGroup = app.MapGroup("/workouts");
-       workoutGroup.MapGet("/", async Task<Ok<List<WorkoutDto>>>(WorkoutLogDbContext dbContext) =>
+       workoutGroup.MapGet("/", async Task<Results<ProblemHttpResult, Ok<List<WorkoutDto>>>>(WorkoutLogDbContext dbContext, string? name, string? sortBy, int page=1, int pageSize=10) =>
        {
-            var workouts = await dbContext.Workouts.Select(a=>new WorkoutDto(a.Id, a.Date, a.Name, a.DurationMinutes, a.Notes)).ToListAsync();
-           return TypedResults.Ok(workouts);
-       }).WithTags("Workouts");
+            if(page<1 || pageSize < 1 || pageSize > 50)
+           {
+               return TypedResults.Problem(statusCode:400);
+           }
+
+            var query =  dbContext.Workouts.AsQueryable();
+            if(!string.IsNullOrWhiteSpace(name)){
+                query = query.Where(n=>n.Name.Contains(name));
+            }
+            if(string.Equals(sortBy, "date", StringComparison.OrdinalIgnoreCase))
+           {
+               query=query.OrderBy(q=>q.Date);
+           }
+           else if(string.Equals(sortBy, "duration", StringComparison.OrdinalIgnoreCase))
+           {
+               query=query.OrderBy(o=>o.DurationMinutes);
+           }
+           else
+           {
+               query = query.OrderBy(a=>a.Id);
+           }
+           query = query.Skip((page-1)*pageSize).Take(pageSize);
+            var answ = await query.Select(a=>new WorkoutDto(a.Id, a.Date, a.Name, a.DurationMinutes, a.Notes)).ToListAsync();
+             return TypedResults.Ok(answ);
+           }).WithTags("Workouts");
        workoutGroup.MapGet("/{id}", async Task<Results<Ok<WorkoutDto>, NotFound>>(WorkoutLogDbContext dbContext, int id) =>
        {
            var workout = await dbContext.Workouts.FindAsync(id);
