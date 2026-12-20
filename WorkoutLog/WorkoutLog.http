@@ -235,3 +235,17 @@ Content-Type: application/json
 { "date": "2026-12-20", "name": "Today", "durationMinutes": 30, "notes": null }
 
 ###
+
+# --- 11B: stats from StatsService ---
+
+# expect 200: { "totalMinutes": <sum of all workouts> }
+GET {{WorkoutLog_HostAddress}}/workouts/stats
+
+###
+
+# --- 12A: global error handling ---
+
+# expect 500 with a ProblemDetails JSON body (not an HTML error page)
+GET {{WorkoutLog_HostAddress}}/crash
+
+###

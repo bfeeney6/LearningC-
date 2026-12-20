@@ -8,6 +8,8 @@ builder.Services.AddOpenApi();
 var connectionString = builder.Configuration.GetConnectionString("WorkoutLogs")??throw new InvalidOperationException("connection string not right");
 builder.Services.AddDbContext<WorkoutLogDbContext>(options=>options.UseSqlServer(connectionString));
 builder.Services.AddValidation();
+// Scoped: it holds a DbContext (Scoped), so one per request. A Singleton would keep a dead DbContext.
+builder.Services.AddScoped<StatsService>();
 var app = builder.Build();
 
 

@@ -45,13 +45,22 @@ public static class WorkoutEndpoints
            WorkoutDto dto = new WorkoutDto(workout.Id, workout.Date, workout.Name, workout.DurationMinutes, workout.Notes);
            return TypedResults.Ok(dto);
        });
-       workoutGroup.MapPost("/", async Task<Created<WorkoutDto>>(WorkoutLogDbContext dbContext, CreateWorkoutDto dto ) =>
+       workoutGroup.MapPost("/", async Task<Results<Created<WorkoutDto>, ProblemHttpResult>>(WorkoutLogDbContext dbContext, CreateWorkoutDto dto ) =>
        {
+           if (dto.Date > DateTime.Today)
+           {
+               return TypedResults.Problem(statusCode:400, detail:"The date cant be in the future");
+           }
            Workout workout = new Workout(dto.Date, dto.Name, dto.DurationMinutes, dto.Notes);
            dbContext.Workouts.Add(workout);
            await dbContext.SaveChangesAsync();
            WorkoutDto workdto = new WorkoutDto(workout.Id, workout.Date, workout.Name, workout.DurationMinutes, workout.Notes);
            return TypedResults.Created($"/workouts/{workout.Id}",workdto );
+       });
+       workoutGroup.MapGet("/stats", async Task<Ok<object>> (StatsService service) =>
+       {
+           int tot = await service.ReturnTotal();
+           return TypedResults.Ok<object>(new {TotalMinutes= tot});
        });
        workoutGroup.MapPut("/{id}", async Task<Results<NoContent, NotFound>>(WorkoutLogDbContext dbContext, CreateWorkoutDto dto, int id)=>
        {

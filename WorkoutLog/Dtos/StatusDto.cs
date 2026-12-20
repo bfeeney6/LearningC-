@@ -1,0 +1,1 @@
+public record StatusDto(int TotalMinutes);

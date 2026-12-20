@@ -1,24 +1,23 @@
-# Project 2 Part C: item 10, validation
+# Project 2 Part D: item 12, global error handling
 
-10A done. Now 10B, a manual check.
+Item 11 done. Two steps: 12A the global handler, 12B one `try/catch`.
 
-## Step 10B: no workouts in the future
+## Step 12A: crashes return ProblemDetails
 
-- **Goal:** POST `/workouts` with a future `Date` -> 400 ProblemDetails.
-  - A date of today or earlier still works (201).
-- **Why manual:** no attribute says "not in the future".
-- **Use:**
-  - A guard clause at the top of the POST lambda (like 9C).
-  - `DateTime.Today` = today's date at midnight.
-  - `TypedResults.Problem(...)` with `statusCode:` and `detail:`.
+- **Goal:** any unhandled exception -> 500 with a ProblemDetails JSON body.
+  - Not an HTML error page, not a stack trace.
+- **Use (topic 73):**
+  - `AddProblemDetails()` on `builder.Services`.
+  - `UseExceptionHandler()` on `app`.
+  - A **temporary** `app.MapGet("/crash", ...)` in `Program.cs` that throws.
 - **Hints:**
-  - Compare dates with `>`, just like numbers.
-  - The return type needs `ProblemHttpResult` added inside `Results<...>`.
+  - `UseExceptionHandler` goes early, before the `Map...` lines.
+  - Run `/crash` **before** adding the handler first: see the difference.
+  - Delete `/crash` once it works.
 
-**Check:** tests are in `WorkoutLog.http` under `10B`.
-- Future date -> 400, body shows your `detail` message.
-- Today's date -> 201.
+**Check:** the `12A` test in `WorkoutLog.http`.
+- 500, body has `"title"` and `"status": 500`.
 
-## Next: item 11, a service of your own
+## Step 12B (next): catch `DbUpdateException` once
 
-- A `StatsService` registered with DI, e.g. total minutes.
+- Wrap one `SaveChangesAsync` in `try/catch`, return a Problem instead of crashing.
