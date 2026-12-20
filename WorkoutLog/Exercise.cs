@@ -13,4 +13,12 @@ public class Exercise
 
     public int WorkoutId{get;set;}
     public Workout Workout{get;set;}=null!;
+    public Exercise(string name, int sets, int reps, double weightKg, int workoutId)
+    {
+        Name = name;
+        Sets=sets;
+        Reps=reps;
+        WeightKg=weightKg;
+        WorkoutId=workoutId;
+    }
 }

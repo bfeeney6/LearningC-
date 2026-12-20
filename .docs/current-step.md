@@ -1,21 +1,17 @@
 # Project 2 Part C: item 8, Exercise endpoints
 
-## Step 8B: POST /workouts/{workoutId}/exercises
+## Step 8C: DELETE /workouts/{workoutId}/exercises/{id}
 
-- **Goal:** add an exercise to a workout; 201, or 404 if the workout doesn't exist.
+- **Goal:** delete one exercise. 204 if deleted, otherwise 404.
+- **404 when:**
+  - the exercise doesn't exist, **or**
+  - it belongs to a different workout (`WorkoutId != workoutId`).
 - **Use:**
-  - `int workoutId` from the route, plus `CreateExerciseDto dto` from the body.
-  - The parent check, like 8A.
-  - Build an `Exercise`, with `WorkoutId = workoutId` (from the route, not the dto).
-  - `Add` + `SaveChangesAsync`, then map to `ExerciseDto`.
-  - `TypedResults.Created(<url>, <dto>)`.
+  - `int workoutId` and `int id` from the route.
+  - `FindAsync` on `Exercises`, then `Remove` + `SaveChangesAsync`, like 7E.
 - **Hints:**
-  - `Exercise` has no constructor: use an object initializer `{ ... }`.
-  - URL: `$"/workouts/{workoutId}/exercises/{<newId>}"`.
-  - Return type: `Task<Results<Created<ExerciseDto>, NotFound>>`.
+  - Route: `"/{id}"` (the group already has `/workouts/{workoutId}/exercises`).
+  - One `if` with `||` can cover both 404 cases.
+  - Return type: same as your Workout DELETE.
 
 **Check:** I'll add the tests to `WorkoutLog.http`.
-
-## Step 8C (next): DELETE /workouts/{workoutId}/exercises/{id}
-
-- 404 if the exercise is missing *or* belongs to a different workout.

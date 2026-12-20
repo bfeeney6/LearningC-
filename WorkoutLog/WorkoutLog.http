@@ -59,3 +59,39 @@ GET {{WorkoutLog_HostAddress}}/workouts/1/exercises
 GET {{WorkoutLog_HostAddress}}/workouts/999/exercises
 
 ###
+
+# 8B: expect 201 + Location
+POST {{WorkoutLog_HostAddress}}/workouts/1/exercises
+Content-Type: application/json
+
+{ "name": "Squat", "sets": 5, "reps": 5, "weightKg": 100 }
+
+###
+
+# 8B: expect 404
+POST {{WorkoutLog_HostAddress}}/workouts/999/exercises
+Content-Type: application/json
+
+{ "name": "Squat", "sets": 5, "reps": 5, "weightKg": 100 }
+
+###
+
+# 8C: wrong workout -> expect 404
+DELETE {{WorkoutLog_HostAddress}}/workouts/999/exercises/1
+
+###
+
+# 8C: missing exercise -> expect 404
+DELETE {{WorkoutLog_HostAddress}}/workouts/1/exercises/999
+
+###
+
+# 8C: expect 204 (change 1 to an id from the 8B POST Location)
+DELETE {{WorkoutLog_HostAddress}}/workouts/1/exercises/1
+
+###
+
+# 8C: then this should show it gone
+GET {{WorkoutLog_HostAddress}}/workouts/1/exercises
+
+###
