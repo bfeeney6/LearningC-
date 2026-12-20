@@ -1,22 +1,24 @@
 # Project 2 Part C: item 10, validation
 
-Two steps: 10A attribute validation, 10B a manual check.
+10A done. Now 10B, a manual check.
 
-## Step 10A: attributes on the create DTOs
+## Step 10B: no workouts in the future
 
-- **Goal:** bad POST/PUT bodies get an automatic 400, before your code runs.
-- **Rules:**
-  - `CreateWorkoutDto`: Name required, max 50. DurationMinutes 1 to 600. Notes max 500.
-  - `CreateExerciseDto`: Name required, max 50. Sets 1-20, Reps 1-100, WeightKg 0-500.
+- **Goal:** POST `/workouts` with a future `Date` -> 400 ProblemDetails.
+  - A date of today or earlier still works (201).
+- **Why manual:** no attribute says "not in the future".
 - **Use:**
-  - `[Required]`, `[MaxLength(...)]`, `[Range(min, max)]` on the record parameters.
-  - `builder.Services.AddValidation();` in `WorkoutLog/Program.cs`.
+  - A guard clause at the top of the POST lambda (like 9C).
+  - `DateTime.Today` = today's date at midnight.
+  - `TypedResults.Problem(...)` with `statusCode:` and `detail:`.
 - **Hints:**
-  - Attributes go right before each parameter, inside the `( )`.
-  - They need `using System.ComponentModel.DataAnnotations;`.
+  - Compare dates with `>`, just like numbers.
+  - The return type needs `ProblemHttpResult` added inside `Results<...>`.
 
-**Check:** tests are in `WorkoutLog.http` (expect 400 with an `errors` list).
+**Check:** tests are in `WorkoutLog.http` under `10B`.
+- Future date -> 400, body shows your `detail` message.
+- Today's date -> 201.
 
-## Step 10B (next): a manual check
+## Next: item 11, a service of your own
 
-- POST a workout with a `Date` in the future -> 400 ProblemDetails.
+- A `StatsService` registered with DI, e.g. total minutes.

@@ -194,6 +194,14 @@ Content-Type: application/json
 
 ###
 
+# expect 201 (valid): a 90-minute workout
+POST {{WorkoutLog_HostAddress}}/workouts
+Content-Type: application/json
+
+{ "date": "2026-12-19", "name": "Long run", "durationMinutes": 90, "notes": null }
+
+###
+
 # expect 400: sets 0, reps 500
 POST {{WorkoutLog_HostAddress}}/workouts/1/exercises
 Content-Type: application/json
@@ -207,5 +215,23 @@ POST {{WorkoutLog_HostAddress}}/workouts/1/exercises
 Content-Type: application/json
 
 { "name": "Bench", "sets": 3, "reps": 8, "weightKg": 60 }
+
+###
+
+# --- 10B: manual check, no future dates ---
+
+# expect 400: date in the future
+POST {{WorkoutLog_HostAddress}}/workouts
+Content-Type: application/json
+
+{ "date": "2030-01-01", "name": "Time travel", "durationMinutes": 30, "notes": null }
+
+###
+
+# expect 201: today's date
+POST {{WorkoutLog_HostAddress}}/workouts
+Content-Type: application/json
+
+{ "date": "2026-12-20", "name": "Today", "durationMinutes": 30, "notes": null }
 
 ###

@@ -7,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
 var connectionString = builder.Configuration.GetConnectionString("WorkoutLogs")??throw new InvalidOperationException("connection string not right");
 builder.Services.AddDbContext<WorkoutLogDbContext>(options=>options.UseSqlServer(connectionString));
+builder.Services.AddValidation();
 var app = builder.Build();
 
 
