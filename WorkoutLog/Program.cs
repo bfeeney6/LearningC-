@@ -8,6 +8,7 @@ builder.Services.AddOpenApi();
 var connectionString = builder.Configuration.GetConnectionString("WorkoutLogs")??throw new InvalidOperationException("connection string not right");
 builder.Services.AddDbContext<WorkoutLogDbContext>(options=>options.UseSqlServer(connectionString));
 builder.Services.AddValidation();
+builder.Services.AddProblemDetails();
 // Scoped: it holds a DbContext (Scoped), so one per request. A Singleton would keep a dead DbContext.
 builder.Services.AddScoped<StatsService>();
 var app = builder.Build();
@@ -20,7 +21,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
+app.UseExceptionHandler();
 var summaries = new[]
 {
     "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
@@ -39,6 +40,10 @@ app.MapGet("/weatherforecast", () =>
     return forecast;
 })
 .WithName("GetWeatherForecast");
+app.MapGet("/crash", () =>
+{
+    throw new Exception("There was an issue");
+}).ProducesProblem(500);
 app.MapWorkoutEndpoints();
 app.MapExerciseEndpoints();
 app.Run();
