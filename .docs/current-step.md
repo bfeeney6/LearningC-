@@ -1,25 +1,27 @@
-# Project 2 Part D: item 13, logging
+# Project 2 Part D: item 14, Swagger
 
-Item 12 done: failed saves return your own 409.
+Item 13 done: info, warning and error logs all work.
 
-## Step 13A: log create and delete
+## Step 14A: turn on the Swagger page
 
-- **File:** `WorkoutLog/WorkoutEndpoints.cs`
-- **Goal:** the console shows a line when a workout is created or deleted.
-  - Each line includes the workout's id.
-- **Use (topic 74):**
-  - `ILogger<Program>` as an extra lambda parameter, in POST and DELETE.
-  - `LogInformation` with a message template.
+- **Files:** `WorkoutLog/WorkoutLog.csproj` (by command), `WorkoutLog/Program.cs`
+- **Goal:** `/swagger` shows a page listing all your endpoints.
+- **Use (topic 76):**
+  - Package `Swashbuckle.AspNetCore.SwaggerUI`, version 10.3.1.
+  - `app.UseSwaggerUI(...)` with `SwaggerEndpoint(url, name)`.
 - **Hints:**
-  - Template = `{WorkoutId}` in the text, value passed after it. No `$`.
-  - Log only **after** the save has worked.
-  - In POST, the id is 0 until the save is done.
+  - Install: `dotnet add WorkoutLog package <PackageName> --version <Version>`
+  - `MapOpenApi()` already makes the JSON at `/openapi/v1.json`. Swagger reads that.
+  - Development only, so which `if` does it go in?
+  - Stuck? You did the same in `Api/Program.cs`.
 
-**Check:** send the two 13A requests at the end of `WorkoutLog.http`.
-- POST: 201, and an `info:` line with the new id.
-- DELETE (put that id in the URL): 204, and an `info:` line with the same id.
+**Check:** restart, then open `http://localhost:5132/swagger`.
+- You see your workout and exercise endpoints.
 
-## Next: Step 13B
+## Next: Step 14B
 
-- `LogWarning` when a workout isn't found (404).
-- `LogError` in the `DbUpdateException` catch, passing the exception.
+- `WithSummary` on all 9 workout and exercise endpoints.
+- `ProducesProblem(400)` where a 400 is possible but not shown.
+- Move `WithTags("Workouts")` from the first GET to the group.
+
+The Bearer button waits for item 16 (login), as there are no tokens yet.

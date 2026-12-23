@@ -35,17 +35,18 @@ public static class WorkoutEndpoints
             var answ = await query.Select(a=>new WorkoutDto(a.Id, a.Date, a.Name, a.DurationMinutes, a.Notes)).ToListAsync();
              return TypedResults.Ok(answ);
            }).WithTags("Workouts");
-       workoutGroup.MapGet("/{id}", async Task<Results<Ok<WorkoutDto>, NotFound>>(WorkoutLogDbContext dbContext, int id) =>
+       workoutGroup.MapGet("/{id}", async Task<Results<Ok<WorkoutDto>, NotFound>>(WorkoutLogDbContext dbContext, int id, ILogger<Program>logger) =>
        {
            var workout = await dbContext.Workouts.FindAsync(id);
            if (workout == null)
            {
+                logger.LogWarning("Workout {WorkoutId} not found ", id);
                return TypedResults.NotFound();
            }
            WorkoutDto dto = new WorkoutDto(workout.Id, workout.Date, workout.Name, workout.DurationMinutes, workout.Notes);
            return TypedResults.Ok(dto);
        });
-       workoutGroup.MapPost("/", async Task<Results<Created<WorkoutDto>, ProblemHttpResult>>(WorkoutLogDbContext dbContext, CreateWorkoutDto dto ) =>
+       workoutGroup.MapPost("/", async Task<Results<Created<WorkoutDto>, ProblemHttpResult>>(WorkoutLogDbContext dbContext, CreateWorkoutDto dto, ILogger<Program>logger ) =>
        {
            if (dto.Date > DateTime.Today)
            {
@@ -56,10 +57,11 @@ public static class WorkoutEndpoints
            try
            {
               await dbContext.SaveChangesAsync(); 
-              
+              logger.LogInformation("{WorkoutId} is saved", workout.Id);
            }
-           catch(DbUpdateException )
+           catch(DbUpdateException ex)
            {
+                logger.LogError(ex, "{WorkoutName} couldnt save", workout.Name);
               return TypedResults.Problem(statusCode:409, detail:"couldnt save to db");
            }
            
@@ -71,11 +73,12 @@ public static class WorkoutEndpoints
            int tot = await service.ReturnTotal();
            return TypedResults.Ok<object>(new {TotalMinutes= tot});
        });
-       workoutGroup.MapPut("/{id}", async Task<Results<NoContent, NotFound>>(WorkoutLogDbContext dbContext, CreateWorkoutDto dto, int id)=>
+       workoutGroup.MapPut("/{id}", async Task<Results<NoContent, NotFound>>(WorkoutLogDbContext dbContext, CreateWorkoutDto dto, int id, ILogger<Program>logger)=>
        {
            var workout = await dbContext.Workouts.FindAsync(id);
            if (workout == null)
            {
+            logger.LogWarning("Workout {WorkoutId} not found", id);
                return TypedResults.NotFound();
            }
            workout.Date=dto.Date;
@@ -85,15 +88,17 @@ public static class WorkoutEndpoints
            await dbContext.SaveChangesAsync();
            return TypedResults.NoContent();
        });
-       workoutGroup.MapDelete("/{id}", async Task<Results<NotFound, NoContent>>(WorkoutLogDbContext dbContext, int id)=>
+       workoutGroup.MapDelete("/{id}", async Task<Results<NotFound, NoContent>>(WorkoutLogDbContext dbContext, int id, ILogger<Program>logger)=>
        {
            var workout = await dbContext.Workouts.FindAsync(id);
            if (workout == null)
            {
+                logger.LogWarning("Workout {WorkoutId} not found", id);
                return TypedResults.NotFound();
            }
             dbContext.Workouts.Remove(workout);
            await dbContext.SaveChangesAsync();
+           logger.LogInformation("Workout {WorkoutId} is gone", workout.Id);
            return TypedResults.NoContent(); 
 
        });

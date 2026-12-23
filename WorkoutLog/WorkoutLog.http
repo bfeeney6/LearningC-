@@ -255,6 +255,27 @@ Content-Type: application/json
 
 # change 9999 to the id from the POST above
 # expect 204, and an "info" line with that id
-DELETE {{WorkoutLog_HostAddress}}/workouts/9999
+DELETE {{WorkoutLog_HostAddress}}/workouts/9
+
+###
+
+
+# --- 13B: warning on 404 ---
+
+# expect 404, and a "warn" line with 999
+GET {{WorkoutLog_HostAddress}}/workouts/999
+
+###
+
+# expect 404, and a "warn" line with 999
+PUT {{WorkoutLog_HostAddress}}/workouts/999
+Content-Type: application/json
+
+{ "date": "2026-12-19", "name": "Nope", "durationMinutes": 10, "notes": null }
+
+###
+
+# expect 404, and a "warn" line with 999
+DELETE {{WorkoutLog_HostAddress}}/workouts/999
 
 ###
