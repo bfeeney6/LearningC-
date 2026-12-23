@@ -1,27 +1,34 @@
 # Project 2 Part D: item 14, Swagger
 
-Item 13 done: info, warning and error logs all work.
+Step 14A done: the Swagger page works at `https://localhost:7014/swagger`.
+(Use `https`, not `http://localhost:5132`.)
 
-## Step 14A: turn on the Swagger page
+## Step 14B: make the page more useful
 
-- **Files:** `WorkoutLog/WorkoutLog.csproj` (by command), `WorkoutLog/Program.cs`
-- **Goal:** `/swagger` shows a page listing all your endpoints.
-- **Use (topic 76):**
-  - Package `Swashbuckle.AspNetCore.SwaggerUI`, version 10.3.1.
-  - `app.UseSwaggerUI(...)` with `SwaggerEndpoint(url, name)`.
-- **Hints:**
-  - Install: `dotnet add WorkoutLog package <PackageName> --version <Version>`
-  - `MapOpenApi()` already makes the JSON at `/openapi/v1.json`. Swagger reads that.
-  - Development only, so which `if` does it go in?
-  - Stuck? You did the same in `Api/Program.cs`.
+**Part 1: tags**
+- **File:** `WorkoutLog/WorkoutEndpoints.cs`
+- **Goal:** all six workout endpoints appear under "Workouts".
+- **Hint:** `WithTags("Workouts")` is only on the first GET.
+  - Compare it with the `MapGroup` line in `ExerciseEndpoints.cs`.
 
-**Check:** restart, then open `http://localhost:5132/swagger`.
-- You see your workout and exercise endpoints.
+**Check:** restart, refresh Swagger: six endpoints under "Workouts".
 
-## Next: Step 14B
+**Part 2: summaries**
+- **Files:** `WorkoutEndpoints.cs` and `ExerciseEndpoints.cs`
+- **Goal:** each of the 9 endpoints has a short description.
+- **Use:** `.WithSummary("...")` after the endpoint's closing `)`.
 
-- `WithSummary` on all 9 workout and exercise endpoints.
-- `ProducesProblem(400)` where a 400 is possible but not shown.
-- Move `WithTags("Workouts")` from the first GET to the group.
+**Check:** the text shows next to each endpoint in Swagger.
+
+**Part 3: missing 400s**
+- **Goal:** Swagger lists 400 for endpoints that return your own 400 Problem.
+- **Use:** `.ProducesProblem(400)`.
+- **Hint:** look for `TypedResults.Problem(statusCode:400...)`. There are two.
+
+**Check:** open those two endpoints in Swagger: 400 is listed.
+
+## Next: item 15, CORS
+
+- A named policy that allows `http://localhost:4200`, read from config.
 
 The Bearer button waits for item 16 (login), as there are no tokens yet.
