@@ -11,6 +11,7 @@ builder.Services.AddValidation();
 builder.Services.AddProblemDetails();
 // Scoped: it holds a DbContext (Scoped), so one per request. A Singleton would keep a dead DbContext.
 builder.Services.AddScoped<StatsService>();
+
 var app = builder.Build();
 
 
@@ -44,6 +45,7 @@ app.MapGet("/weatherforecast", () =>
 
 app.MapWorkoutEndpoints();
 app.MapExerciseEndpoints();
+app.UseCors("AllowFrontend");
 app.Run();
 
 internal record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)

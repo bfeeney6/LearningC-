@@ -1,34 +1,48 @@
-# Project 2 Part D: item 14, Swagger
+# Project 2 Part D: item 15, CORS
 
-Step 14A done: the Swagger page works at `https://localhost:7014/swagger`.
-(Use `https`, not `http://localhost:5132`.)
+**CORS in one line:** a browser blocks a page from reading another origin's API, unless the API allows it.
 
-## Step 14B: make the page more useful
+## Step 15A: allow the Angular address (started)
 
-**Part 1: tags**
-- **File:** `WorkoutLog/WorkoutEndpoints.cs`
-- **Goal:** all six workout endpoints appear under "Workouts".
-- **Hint:** `WithTags("Workouts")` is only on the first GET.
-  - Compare it with the `MapGroup` line in `ExerciseEndpoints.cs`.
+The app won't start until job 2 is done: `UseCors` needs `AddCors`.
 
-**Check:** restart, refresh Swagger: six endpoints under "Workouts".
+**Part 1: fix the config**
+- **File:** `WorkoutLog/appsettings.Development.json`
+- `AllowedOrigins` must be a list, with no space before `http`:
 
-**Part 2: summaries**
-- **Files:** `WorkoutEndpoints.cs` and `ExerciseEndpoints.cs`
-- **Goal:** each of the 9 endpoints has a short description.
-- **Use:** `.WithSummary("...")` after the endpoint's closing `)`.
+```json
+"AllowedOrigins": [ "http://localhost:4200" ]
+```
 
-**Check:** the text shows next to each endpoint in Swagger.
+**Part 2: read the list, make the rule**
+- **File:** `WorkoutLog/Program.cs`, just above `var app = builder.Build();`
+- Replace everything in `< >` with your own values.
 
-**Part 3: missing 400s**
-- **Goal:** Swagger lists 400 for endpoints that return your own 400 Problem.
-- **Use:** `.ProducesProblem(400)`.
-- **Hint:** look for `TypedResults.Problem(statusCode:400...)`. There are two.
+Job 1, read the list (`:` means "inside"):
+```csharp
+var origins = builder.Configuration.GetSection("<Section>:<Key>").Get<string[]>() ?? [];
+```
 
-**Check:** open those two endpoints in Swagger: 400 is listed.
+Job 2, make a named rule:
+```csharp
+builder.Services.AddCors(options =>
+    options.AddPolicy("<PolicyName>", policy =>
+        policy.WithOrigins(<yourList>)
+              .AllowAnyHeader()
+              .AllowAnyMethod()));
+```
+- `WithOrigins`: **who** can call.
+- `AllowAnyHeader`, `AllowAnyMethod`: **what** they can send.
 
-## Next: item 15, CORS
+**Part 3: move `UseCors`**
+- Put it just after `app.UseHttpsRedirection();`.
+- Its name must match the one in `AddPolicy`.
 
-- A named policy that allows `http://localhost:4200`, read from config.
+**Check:** restart, then run the two CORS requests at the bottom of `WorkoutLog.http`.
+1. Origin `http://localhost:4200`: the response has an `Access-Control-Allow-Origin` header.
+2. Origin `http://evil.com`: still 200, but **without** that header.
 
-The Bearer button waits for item 16 (login), as there are no tokens yet.
+## Next: item 16, JWT login
+
+- `POST /auth/login` with two hard-coded users.
+- The Swagger Bearer button from item 14 gets added here.

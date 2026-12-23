@@ -7,7 +7,7 @@ public static class WorkoutEndpoints
 {
     public static void MapWorkoutEndpoints(this IEndpointRouteBuilder app )
     {
-       var workoutGroup = app.MapGroup("/workouts");
+       var workoutGroup = app.MapGroup("/workouts").WithTags("Workouts");
        workoutGroup.MapGet("/", async Task<Results<ProblemHttpResult, Ok<List<WorkoutDto>>>>(WorkoutLogDbContext dbContext, string? name, string? sortBy, int page=1, int pageSize=10) =>
        {
             if(page<1 || pageSize < 1 || pageSize > 50)
@@ -34,7 +34,7 @@ public static class WorkoutEndpoints
            query = query.Skip((page-1)*pageSize).Take(pageSize);
             var answ = await query.Select(a=>new WorkoutDto(a.Id, a.Date, a.Name, a.DurationMinutes, a.Notes)).ToListAsync();
              return TypedResults.Ok(answ);
-           }).WithTags("Workouts");
+           }).WithSummary("Get all Workouts").ProducesProblem(400);
        workoutGroup.MapGet("/{id}", async Task<Results<Ok<WorkoutDto>, NotFound>>(WorkoutLogDbContext dbContext, int id, ILogger<Program>logger) =>
        {
            var workout = await dbContext.Workouts.FindAsync(id);
@@ -45,7 +45,7 @@ public static class WorkoutEndpoints
            }
            WorkoutDto dto = new WorkoutDto(workout.Id, workout.Date, workout.Name, workout.DurationMinutes, workout.Notes);
            return TypedResults.Ok(dto);
-       });
+       }).WithSummary("get workout");
        workoutGroup.MapPost("/", async Task<Results<Created<WorkoutDto>, ProblemHttpResult>>(WorkoutLogDbContext dbContext, CreateWorkoutDto dto, ILogger<Program>logger ) =>
        {
            if (dto.Date > DateTime.Today)
@@ -67,12 +67,12 @@ public static class WorkoutEndpoints
            
            WorkoutDto workdto = new WorkoutDto(workout.Id, workout.Date, workout.Name, workout.DurationMinutes, workout.Notes);
            return TypedResults.Created($"/workouts/{workout.Id}",workdto );
-       }).ProducesProblem(409);
+       }).ProducesProblem(409).ProducesProblem(400).WithSummary("post new workout");
        workoutGroup.MapGet("/stats", async Task<Ok<object>> (StatsService service) =>
        {
            int tot = await service.ReturnTotal();
            return TypedResults.Ok<object>(new {TotalMinutes= tot});
-       });
+       }).WithSummary("get totalmins of all workouts");
        workoutGroup.MapPut("/{id}", async Task<Results<NoContent, NotFound>>(WorkoutLogDbContext dbContext, CreateWorkoutDto dto, int id, ILogger<Program>logger)=>
        {
            var workout = await dbContext.Workouts.FindAsync(id);
@@ -87,7 +87,7 @@ public static class WorkoutEndpoints
            workout.Notes= dto.Notes;
            await dbContext.SaveChangesAsync();
            return TypedResults.NoContent();
-       });
+       }).WithSummary("update workout");
        workoutGroup.MapDelete("/{id}", async Task<Results<NotFound, NoContent>>(WorkoutLogDbContext dbContext, int id, ILogger<Program>logger)=>
        {
            var workout = await dbContext.Workouts.FindAsync(id);
@@ -101,7 +101,7 @@ public static class WorkoutEndpoints
            logger.LogInformation("Workout {WorkoutId} is gone", workout.Id);
            return TypedResults.NoContent(); 
 
-       });
+       }).WithSummary("delete workout");
     } 
     
     

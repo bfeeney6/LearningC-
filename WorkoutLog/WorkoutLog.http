@@ -279,3 +279,15 @@ Content-Type: application/json
 DELETE {{WorkoutLog_HostAddress}}/workouts/999
 
 ###
+
+# CORS: expect 200 WITH an Access-Control-Allow-Origin header
+GET https://localhost:7014/workouts
+Origin: http://localhost:4200
+
+###
+
+# CORS: expect 200 WITHOUT an Access-Control-Allow-Origin header
+GET https://localhost:7014/workouts
+Origin: http://evil.com
+
+###
