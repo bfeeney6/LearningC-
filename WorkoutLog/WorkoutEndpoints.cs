@@ -53,10 +53,19 @@ public static class WorkoutEndpoints
            }
            Workout workout = new Workout(dto.Date, dto.Name, dto.DurationMinutes, dto.Notes);
            dbContext.Workouts.Add(workout);
-           await dbContext.SaveChangesAsync();
+           try
+           {
+              await dbContext.SaveChangesAsync(); 
+              
+           }
+           catch(DbUpdateException )
+           {
+              return TypedResults.Problem(statusCode:409, detail:"couldnt save to db");
+           }
+           
            WorkoutDto workdto = new WorkoutDto(workout.Id, workout.Date, workout.Name, workout.DurationMinutes, workout.Notes);
            return TypedResults.Created($"/workouts/{workout.Id}",workdto );
-       });
+       }).ProducesProblem(409);
        workoutGroup.MapGet("/stats", async Task<Ok<object>> (StatsService service) =>
        {
            int tot = await service.ReturnTotal();

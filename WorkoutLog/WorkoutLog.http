@@ -198,7 +198,7 @@ Content-Type: application/json
 POST {{WorkoutLog_HostAddress}}/workouts
 Content-Type: application/json
 
-{ "date": "2026-12-19", "name": "Long run", "durationMinutes": 90, "notes": null }
+{ "date": "2026-12-19", "name": "short run", "durationMinutes": 90, "notes": null }
 
 ###
 
@@ -243,9 +243,18 @@ GET {{WorkoutLog_HostAddress}}/workouts/stats
 
 ###
 
-# --- 12A: global error handling ---
+# --- 13A: logging on create and delete ---
 
-# expect 500 with a ProblemDetails JSON body (not an HTML error page)
-GET {{WorkoutLog_HostAddress}}/crash
+# expect 201, and an "info" line in the console with the new id
+POST {{WorkoutLog_HostAddress}}/workouts
+Content-Type: application/json
+
+{ "date": "2026-12-23", "name": "Log test", "durationMinutes": 20, "notes": null }
+
+###
+
+# change 9999 to the id from the POST above
+# expect 204, and an "info" line with that id
+DELETE {{WorkoutLog_HostAddress}}/workouts/9999
 
 ###

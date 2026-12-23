@@ -40,10 +40,7 @@ app.MapGet("/weatherforecast", () =>
     return forecast;
 })
 .WithName("GetWeatherForecast");
-app.MapGet("/crash", () =>
-{
-    throw new Exception("There was an issue");
-}).ProducesProblem(500);
+
 app.MapWorkoutEndpoints();
 app.MapExerciseEndpoints();
 app.Run();

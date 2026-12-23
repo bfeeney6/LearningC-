@@ -1,29 +1,25 @@
-# Project 2 Part D: item 12, global error handling
+# Project 2 Part D: item 13, logging
 
-12A done: crashes return ProblemDetails.
+Item 12 done: failed saves return your own 409.
 
-**First:** delete the temporary `/crash` endpoint in `Program.cs`.
-- Optional: comment out `UseExceptionHandler()` and run `/crash` to see the "before".
+## Step 13A: log create and delete
 
-## Step 12B: catch `DbUpdateException` once
-
-- **Goal:** if `SaveChangesAsync` fails in POST `/workouts`, return a Problem (409).
-  - Not the generic 500 from the global handler.
-- **Use (topic 73):**
-  - `try { ... } catch (DbUpdateException) { ... }` around `SaveChangesAsync`.
-  - `TypedResults.Problem(statusCode: 409, detail: "...")` in the `catch`.
+- **File:** `WorkoutLog/WorkoutEndpoints.cs`
+- **Goal:** the console shows a line when a workout is created or deleted.
+  - Each line includes the workout's id.
+- **Use (topic 74):**
+  - `ILogger<Program>` as an extra lambda parameter, in POST and DELETE.
+  - `LogInformation` with a message template.
 - **Hints:**
-  - `DbUpdateException` needs `using Microsoft.EntityFrameworkCore;`.
-  - The return type already allows `ProblemHttpResult`.
-  - **To test it**, the database won't fail on its own here, so fake it:
-    - Inside the `try`, before `SaveChangesAsync`, add a temporary line:
-      `throw new DbUpdateException("test");`
-    - Delete that line once you've seen the 409.
+  - Template = `{WorkoutId}` in the text, value passed after it. No `$`.
+  - Log only **after** the save has worked.
+  - In POST, the id is 0 until the save is done.
 
-**Check:** send a valid POST `/workouts` from `WorkoutLog.http`.
-- With the fake throw: 409, body has your `detail`.
-- Without it: 201 as before.
+**Check:** send the two 13A requests at the end of `WorkoutLog.http`.
+- POST: 201, and an `info:` line with the new id.
+- DELETE (put that id in the URL): 204, and an `info:` line with the same id.
 
-## Next: item 13, logging
+## Next: Step 13B
 
-- `ILogger<T>`: Information on create/delete, Warning on 404, Error in that `catch`.
+- `LogWarning` when a workout isn't found (404).
+- `LogError` in the `DbUpdateException` catch, passing the exception.
