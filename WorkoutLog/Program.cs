@@ -11,7 +11,8 @@ builder.Services.AddValidation();
 builder.Services.AddProblemDetails();
 // Scoped: it holds a DbContext (Scoped), so one per request. A Singleton would keep a dead DbContext.
 builder.Services.AddScoped<StatsService>();
-
+var allowedOrigins =builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()??[];
+builder.Services.AddCors(options=>options.AddPolicy("AllowFrontend", policy=>policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod()));
 var app = builder.Build();
 
 
@@ -23,6 +24,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("AllowFrontend");
 app.UseExceptionHandler();
 var summaries = new[]
 {
@@ -42,10 +44,9 @@ app.MapGet("/weatherforecast", () =>
     return forecast;
 })
 .WithName("GetWeatherForecast");
-
+app.MapAuthEndpoints();
 app.MapWorkoutEndpoints();
 app.MapExerciseEndpoints();
-app.UseCors("AllowFrontend");
 app.Run();
 
 internal record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)

@@ -1,48 +1,44 @@
-# Project 2 Part D: item 15, CORS
+# Project 2 Part E: item 16, JWT login
 
-**CORS in one line:** a browser blocks a page from reading another origin's API, unless the API allows it.
+**Steps 16A and 16B are done:** login checks the user and reads the three `Jwt` settings.
 
-## Step 15A: allow the Angular address (started)
+## Step 16C: make the token
 
-The app won't start until job 2 is done: `UseCors` needs `AddCors`.
+**Goal:** a correct login returns a signed token instead of the role.
 
-**Part 1: fix the config**
-- **File:** `WorkoutLog/appsettings.Development.json`
-- `AllowedOrigins` must be a list, with no space before `http`:
+Think of a wristband: write on it, stamp it, hand it over.
 
-```json
-"AllowedOrigins": [ "http://localhost:4200" ]
-```
+**Part 1: install the package**
+- Stop the app first.
+- In Visual Studio: right-click `WorkoutLog`, then **Manage NuGet Packages**.
+- Install `Microsoft.AspNetCore.Authentication.JwtBearer`, version **10.0.x** (not 11).
 
-**Part 2: read the list, make the rule**
-- **File:** `WorkoutLog/Program.cs`, just above `var app = builder.Build();`
-- Replace everything in `< >` with your own values.
+**Part 2: the stamp**
+- **File:** `WorkoutLog/AuthEndpoints.cs`, after your three settings.
+- Make a `SymmetricSecurityKey` from your key.
+  It needs bytes, not text: `Encoding.UTF8.GetBytes(...)`.
+- Make a `SigningCredentials` from that key and `SecurityAlgorithms.HmacSha256`.
 
-Job 1, read the list (`:` means "inside"):
-```csharp
-var origins = builder.Configuration.GetSection("<Section>:<Key>").Get<string[]>() ?? [];
-```
+**Part 3: what's written on it**
+- Make a `SecurityTokenDescriptor` and set these properties in `{ }`:
+  - `Subject`: a `ClaimsIdentity` holding two claims, the username and the role
+  - `Issuer` and `Audience`: your two variables
+  - `Expires`: 30 minutes from now, using `DateTime.UtcNow`
+  - `SigningCredentials`: your stamp from part 2
+- One claim looks like this: `new Claim(ClaimTypes.Name, dto.Username)`.
+- The role claim uses `ClaimTypes.Role`.
 
-Job 2, make a named rule:
-```csharp
-builder.Services.AddCors(options =>
-    options.AddPolicy("<PolicyName>", policy =>
-        policy.WithOrigins(<yourList>)
-              .AllowAnyHeader()
-              .AllowAnyMethod()));
-```
-- `WithOrigins`: **who** can call.
-- `AllowAnyHeader`, `AllowAnyMethod`: **what** they can send.
+**Part 4: hand it over**
+- Make a `JsonWebTokenHandler` and call `CreateToken(...)` with your descriptor.
+- Return the result instead of `role`.
 
-**Part 3: move `UseCors`**
-- Put it just after `app.UseHttpsRedirection();`.
-- Its name must match the one in `AddPolicy`.
+**Stuck?** You wrote this once in `Api/AuthEndpoints.cs`. Try first, then peek.
 
-**Check:** restart, then run the two CORS requests at the bottom of `WorkoutLog.http`.
-1. Origin `http://localhost:4200`: the response has an `Access-Control-Allow-Origin` header.
-2. Origin `http://evil.com`: still 200, but **without** that header.
+**Check:** restart, then run the three login requests.
+1. ben and guest: 200 and a long string starting with `eyJ`, with two dots in it.
+2. Wrong password: still 401.
 
-## Next: item 16, JWT login
+## Next: item 17, use the token
 
-- `POST /auth/login` with two hard-coded users.
-- The Swagger Bearer button from item 14 gets added here.
+- Teach the API to check tokens: `AddAuthentication`, `UseAuthentication`, `UseAuthorization`.
+- Lock POST, PUT and DELETE, and add the Swagger Bearer button.

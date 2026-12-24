@@ -291,3 +291,28 @@ GET https://localhost:7014/workouts
 Origin: http://evil.com
 
 ###
+
+
+# LOGIN: expect 200 and "Admin"
+POST https://localhost:7014/auth/login
+Content-Type: application/json
+
+{ "username": "ben", "password": "password123" }
+
+###
+
+# LOGIN: expect 200 and "User"
+POST https://localhost:7014/auth/login
+Content-Type: application/json
+
+{ "username": "guest", "password": "guest123" }
+
+###
+
+# LOGIN: expect 401
+POST https://localhost:7014/auth/login
+Content-Type: application/json
+
+{ "username": "ben", "password": "wrong" }
+
+###
