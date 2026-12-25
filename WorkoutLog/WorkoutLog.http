@@ -316,3 +316,43 @@ Content-Type: application/json
 { "username": "ben", "password": "wrong" }
 
 ###
+
+### 17A: no token, expect 401
+POST https://localhost:7014/workouts
+Content-Type: application/json
+
+{ "date": "2026-12-20", "name": "Token test", "durationMinutes": 30, "notes": null }
+
+###
+# Paste your token after the = (no quotes)
+@token = 
+
+### 17A: with token, expect 201
+POST https://localhost:7014/workouts
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "date": "2026-12-20", "name": "Token test", "durationMinutes": 30, "notes": null }
+
+###
+
+### 17B: PUT with no token, expect 401
+PUT https://localhost:7014/workouts/99999
+Content-Type: application/json
+
+{ "date": "2026-12-20", "name": "Token test", "durationMinutes": 30, "notes": null }
+
+###
+# Paste one token for each user after the = (no quotes)
+@guestToken = 
+@benToken = 
+
+### 17B: DELETE as guest, expect 403
+DELETE https://localhost:7014/workouts/99999
+Authorization: Bearer {{guestToken}}
+
+### 17B: DELETE as ben, expect 404 (allowed in, no such workout)
+DELETE https://localhost:7014/workouts/99999
+Authorization: Bearer {{benToken}}
+
+###

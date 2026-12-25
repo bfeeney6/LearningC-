@@ -67,7 +67,7 @@ public static class WorkoutEndpoints
            
            WorkoutDto workdto = new WorkoutDto(workout.Id, workout.Date, workout.Name, workout.DurationMinutes, workout.Notes);
            return TypedResults.Created($"/workouts/{workout.Id}",workdto );
-       }).ProducesProblem(409).ProducesProblem(400).WithSummary("post new workout");
+       }).ProducesProblem(409).ProducesProblem(400).WithSummary("post new workout").RequireAuthorization();
        workoutGroup.MapGet("/stats", async Task<Ok<object>> (StatsService service) =>
        {
            int tot = await service.ReturnTotal();
@@ -87,7 +87,7 @@ public static class WorkoutEndpoints
            workout.Notes= dto.Notes;
            await dbContext.SaveChangesAsync();
            return TypedResults.NoContent();
-       }).WithSummary("update workout");
+       }).WithSummary("update workout").RequireAuthorization();
        workoutGroup.MapDelete("/{id}", async Task<Results<NotFound, NoContent>>(WorkoutLogDbContext dbContext, int id, ILogger<Program>logger)=>
        {
            var workout = await dbContext.Workouts.FindAsync(id);
@@ -101,7 +101,7 @@ public static class WorkoutEndpoints
            logger.LogInformation("Workout {WorkoutId} is gone", workout.Id);
            return TypedResults.NoContent(); 
 
-       }).WithSummary("delete workout");
+       }).WithSummary("delete workout").RequireAuthorization(policy=>policy.RequireRole("Admin"));
     } 
     
     

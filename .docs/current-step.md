@@ -1,44 +1,28 @@
-# Project 2 Part E: item 16, JWT login
+# Project 2 Part E: item 18, who am I?
 
-**Steps 16A and 16B are done:** login checks the user and reads the three `Jwt` settings.
+**Item 17 is done:** the API checks tokens, and Swagger can log in.
 
-## Step 16C: make the token
+## Step 18: `GET /auth/me`
 
-**Goal:** a correct login returns a signed token instead of the role.
+**Goal:** return the name and role written on the caller's token.
 
-Think of a wristband: write on it, stamp it, hand it over.
+- **File:** `WorkoutLog/AuthEndpoints.cs`, under your login endpoint.
+- Only logged-in users can call it.
+- **Use:**
+  - `ClaimsPrincipal user` as a lambda parameter: .NET fills it in from the token
+  - `user.Identity?.Name` for the name
+  - `user.FindFirstValue(ClaimTypes.Role)` for the role
+- Return both in one new object, as you did in `/ping`.
 
-**Part 1: install the package**
-- Stop the app first.
-- In Visual Studio: right-click `WorkoutLog`, then **Manage NuGet Packages**.
-- Install `Microsoft.AspNetCore.Authentication.JwtBearer`, version **10.0.x** (not 11).
+**Hint:** no database and no password check. The token already holds the answer.
 
-**Part 2: the stamp**
-- **File:** `WorkoutLog/AuthEndpoints.cs`, after your three settings.
-- Make a `SymmetricSecurityKey` from your key.
-  It needs bytes, not text: `Encoding.UTF8.GetBytes(...)`.
-- Make a `SigningCredentials` from that key and `SecurityAlgorithms.HmacSha256`.
+**Stuck?** Try first, then peek at `Api/AuthEndpoints.cs`.
 
-**Part 3: what's written on it**
-- Make a `SecurityTokenDescriptor` and set these properties in `{ }`:
-  - `Subject`: a `ClaimsIdentity` holding two claims, the username and the role
-  - `Issuer` and `Audience`: your two variables
-  - `Expires`: 30 minutes from now, using `DateTime.UtcNow`
-  - `SigningCredentials`: your stamp from part 2
-- One claim looks like this: `new Claim(ClaimTypes.Name, dto.Username)`.
-- The role claim uses `ClaimTypes.Role`.
+**Check:** restart, then try it in Swagger.
+1. Not logged in: 401
+2. As guest: 200 with `guest` and `User`
+3. As ben: 200 with `ben` and `Admin`
 
-**Part 4: hand it over**
-- Make a `JsonWebTokenHandler` and call `CreateToken(...)` with your descriptor.
-- Return the result instead of `role`.
+## Next: Part F, item 19
 
-**Stuck?** You wrote this once in `Api/AuthEndpoints.cs`. Try first, then peek.
-
-**Check:** restart, then run the three login requests.
-1. ben and guest: 200 and a long string starting with `eyJ`, with two dots in it.
-2. Wrong password: still 401.
-
-## Next: item 17, use the token
-
-- Teach the API to check tokens: `AddAuthentication`, `UseAuthentication`, `UseAuthorization`.
-- Lock POST, PUT and DELETE, and add the Swagger Bearer button.
+- A new xUnit project to test this API.

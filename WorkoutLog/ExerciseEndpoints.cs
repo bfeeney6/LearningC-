@@ -27,7 +27,7 @@ public static class ExerciseEndpoints
             await dbContext.SaveChangesAsync();
             ExerciseDto exDto = new ExerciseDto(ex.Id, ex.Name, ex.Sets, ex.Reps, ex.WeightKg, ex.WorkoutId);
             return TypedResults.Created($"/workouts/{workoutId}/exercises/{ex.Id}", exDto);
-        }).WithSummary("post new exercise");
+        }).WithSummary("post new exercise").RequireAuthorization();
         exerciseGroup.MapDelete("/{id}", async Task<Results<NoContent, NotFound>>(WorkoutLogDbContext dbContext, int workoutId, int id) =>
         {
             var ex = await dbContext.Exercises.FindAsync(id);
@@ -38,6 +38,6 @@ public static class ExerciseEndpoints
             dbContext.Exercises.Remove(ex);
             await dbContext.SaveChangesAsync();
             return TypedResults.NoContent();
-        }).WithSummary("delete exercise");
+        }).WithSummary("delete exercise").RequireAuthorization(policy=>policy.RequireRole("Admin"));
     }
 }

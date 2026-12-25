@@ -1,4 +1,8 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using System.Security.Claims;
+using Microsoft.IdentityModel.JsonWebTokens;
 
 public static class AuthEndpoints
 {
@@ -24,7 +28,17 @@ public static class AuthEndpoints
             var key = config["Jwt:Key"]??throw new InvalidOperationException("Key missing");
             var issuer = config["Jwt:Issuer"]??throw new InvalidOperationException("Issuer missing");
             var audience = config["Jwt:Audience"]??throw new InvalidOperationException("Audience missing");
-            return TypedResults.Ok(role);
+            SymmetricSecurityKey newKey =  new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
+            SigningCredentials cred = new SigningCredentials(newKey, SecurityAlgorithms.HmacSha256);
+            var identity = new ClaimsIdentity(new[]
+            {
+                new Claim(ClaimTypes.Name, dto.Username),
+                new Claim(ClaimTypes.Role, role)
+            });
+            SecurityTokenDescriptor securityTokenDescriptor = new SecurityTokenDescriptor{Subject = identity, Issuer=issuer, Audience = audience, Expires = DateTime.UtcNow.AddMinutes(30), SigningCredentials=cred};
+            JsonWebTokenHandler jsonWebToken = new JsonWebTokenHandler();
+            var token =jsonWebToken.CreateToken(securityTokenDescriptor);
+            return TypedResults.Ok(token);
         });
     }
 }
