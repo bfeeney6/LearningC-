@@ -9,7 +9,11 @@ public static class AuthEndpoints
     public static void MapAuthEndpoints(this IEndpointRouteBuilder app)
     {
         var authGroup = app.MapGroup("/auth");
-        
+        authGroup.MapGet("/me", Ok<object>(ClaimsPrincipal user)=>
+        {
+            string? role = user.FindFirstValue(ClaimTypes.Role);
+            return TypedResults.Ok<object>(new{user.Identity?.Name, role});
+        }).RequireAuthorization();
         authGroup.MapPost("/login", Results<Ok<string>, UnauthorizedHttpResult> (LoginDto dto, IConfiguration config) =>
         {
             string? role = null;

@@ -1,28 +1,35 @@
-# Project 2 Part E: item 18, who am I?
+# Project 2 Part F: item 19, tests
 
-**Item 17 is done:** the API checks tokens, and Swagger can log in.
+**Step 19B is done:** 2 unit tests pass.
 
-## Step 18: `GET /auth/me`
+## Step 19C: `TestApiFactory` and your first integration test
 
-**Goal:** return the name and role written on the caller's token.
+**Goal:** start the whole API in a test, with a fake database.
 
-- **File:** `WorkoutLog/AuthEndpoints.cs`, under your login endpoint.
-- Only logged-in users can call it.
-- **Use:**
-  - `ClaimsPrincipal user` as a lambda parameter: .NET fills it in from the token
-  - `user.Identity?.Name` for the name
-  - `user.FindFirstValue(ClaimTypes.Role)` for the role
-- Return both in one new object, as you did in `/ping`.
+You've done this before. Look back at `Api.Tests/TestApiFactory.cs` whenever you need to.
 
-**Hint:** no database and no password check. The token already holds the answer.
+### 1. Install the package
 
-**Stuck?** Try first, then peek at `Api/AuthEndpoints.cs`.
+From the repo root:
 
-**Check:** restart, then try it in Swagger.
-1. Not logged in: 401
-2. As guest: 200 with `guest` and `User`
-3. As ben: 200 with `ben` and `Admin`
+```
+dotnet add WorkoutLogTests package Microsoft.AspNetCore.Mvc.Testing --version 10.0.16
+```
 
-## Next: Part F, item 19
+### 2. The factory
 
-- A new xUnit project to test this API.
+- **New file:** `WorkoutLogTests/TestApiFactory.cs`
+- Same idea as your old one, but for `WorkoutLogDbContext`.
+- **Hint:** keep the `Guid` name in a field, not inside the lambda.
+
+### 3. One test
+
+- **New file:** `WorkoutLogTests/IntegrationTests.cs`
+- Send `GET /workouts` and check the status is 200.
+- **Use:** `TestApiFactory`, `CreateClient()`, `GetAsync`, `HttpStatusCode.OK`
+
+**Check:** `dotnet test WorkoutLogTests` shows 3 passed.
+
+## Next: Step 19D
+
+- Tests for 404 and 401.
