@@ -356,3 +356,7 @@ DELETE https://localhost:7014/workouts/99999
 Authorization: Bearer {{benToken}}
 
 ###
+
+
+### Item 20: filtered, sorted and paged (read the SQL in the console)
+GET {{WorkoutLog_HostAddress}}/workouts?name=pu&sortBy=date&page=1&pageSize=2

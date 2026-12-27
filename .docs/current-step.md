@@ -1,29 +1,28 @@
-# Project 2 Part F: item 19, tests
+# Project 2 Part F: item 20, the SQL log
 
-**Done:** 19A to 19E (7 tests pass). Integration tests so far: 5 of 6.
+**Done:** item 19 (9 tests pass).
 
-## Step 19F: 201 test and a seeded delete test
+## Step 20A: read the SQL for a filtered, paged GET
 
-**File:** `WorkoutLogTests/IntegrationTests.cs`. Add both inside the same class.
+**Goal:** see the SQL that EF Core writes from your LINQ, and check it uses parameters.
 
-### 1. The 201 test
+1. In `WorkoutLog/appsettings.Development.json`, add this inside `LogLevel`:
+   ```json
+   "Microsoft.EntityFrameworkCore.Database.Command": "Information"
+   ```
+   - This is the log category for SQL commands.
+   - Put a comma after the line above it.
+2. Start the API.
+3. Send the last request in `WorkoutLog.http` (`Item 20`).
+4. In the API's console, find `Executed DbCommand`.
 
-- **Goal:** log in, post a valid workout, and check the status is 201.
-- **Use:** `CreateWorkoutDto`, `PostAsJsonAsync`, `HttpStatusCode.Created`
-- **Hint:** the login lines are the same as in `DeleteWorkoutAsGuest`.
-- **Hint:** the date can't be in the future.
+**Check:** you can see a `SELECT` with `WHERE`, `ORDER BY` and `OFFSET ... FETCH`.
 
-**Check:** 8 passed.
+**Then answer:**
+- Which line of your C# made each of those three parts?
+- Is the text `pu` inside the SQL itself? If not, what is there instead?
+- Why is that safer?
 
-### 2. The seeded delete test
+## Next: item 21
 
-- **Goal:** put a workout in the test database, delete it as ben, and check the status is 204.
-- **Use:** `factory.Services.CreateScope()`, `GetRequiredService<WorkoutLogDbContext>()`, `HttpStatusCode.NoContent`
-- **Hint:** you did this before in `Api.Tests/IntegrationTests.cs` (search for `CreateScope`).
-- **Hint:** use the saved workout's `Id` in the URL.
-
-**Check:** 9 passed.
-
-## Next: item 20
-
-- Turn on the SQL log and read the SQL for the filtered, paged GET.
+- A read-only endpoint using `FromSql` with a parameter.
