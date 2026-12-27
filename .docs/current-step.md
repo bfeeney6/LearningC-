@@ -1,12 +1,8 @@
 # Project 2 Part F: item 19, tests
 
-**Step 19B is done:** 2 unit tests pass.
+## Step 19C: finish `TestApiFactory` and your first integration test
 
-## Step 19C: `TestApiFactory` and your first integration test
-
-**Goal:** start the whole API in a test, with a fake database.
-
-You've done this before. Look back at `Api.Tests/TestApiFactory.cs` whenever you need to.
+**Done:** the code inside `TestApiFactory` is written.
 
 ### 1. Install the package
 
@@ -16,17 +12,21 @@ From the repo root:
 dotnet add WorkoutLogTests package Microsoft.AspNetCore.Mvc.Testing --version 10.0.16
 ```
 
-### 2. The factory
+### 2. Tidy the factory
 
-- **New file:** `WorkoutLogTests/TestApiFactory.cs`
-- Same idea as your old one, but for `WorkoutLogDbContext`.
-- **Hint:** keep the `Guid` name in a field, not inside the lambda.
+- Add the missing `using` lines: click a red name, press Ctrl and the full-stop key.
+- The full list is at the top of `Api.Tests/TestApiFactory.cs`.
+- Rename the file from `TestApiFActory.cs` to `TestApiFactory.cs`.
+
+**Check:** no red lines in the factory.
 
 ### 3. One test
 
-- **New file:** `WorkoutLogTests/IntegrationTests.cs`
-- Send `GET /workouts` and check the status is 200.
+- **File:** `WorkoutLogTests/IntegrationTests.cs`. Clear out the test method and start again.
+- **Goal:** send `GET /workouts` and check the status is 200.
 - **Use:** `TestApiFactory`, `CreateClient()`, `GetAsync`, `HttpStatusCode.OK`
+- **Hint:** no `Workout`, `_db` or `_service`. The test only sends a request.
+- **Hint:** the test returns `Task`, not `Task<List<WorkoutDto>>`.
 
 **Check:** `dotnet test WorkoutLogTests` shows 3 passed.
 
