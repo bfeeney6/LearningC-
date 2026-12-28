@@ -1,28 +1,36 @@
-# Project 2 Part F: item 20, the SQL log
+# Stage C: Angular, setup
 
-**Done:** item 19 (9 tests pass).
+**Done:** Project 2 (Workout Log API).
 
-## Step 20A: read the SQL for a filtered, paged GET
+## First: rename the folder
 
-**Goal:** see the SQL that EF Core writes from your LINQ, and check it uses parameters.
+1. Close Visual Studio, VS Code and Claude.
+2. In File Explorer, rename `LearningC#` to `LearningCSharp`.
+3. Open Claude in the new folder and type `/teach`.
 
-1. In `WorkoutLog/appsettings.Development.json`, add this inside `LogLevel`:
-   ```json
-   "Microsoft.EntityFrameworkCore.Database.Command": "Information"
-   ```
-   - This is the log category for SQL commands.
-   - Put a comma after the line above it.
-2. Start the API.
-3. Send the last request in `WorkoutLog.http` (`Item 20`).
-4. In the API's console, find `Executed DbCommand`.
+**Why:** the `#` breaks Angular's dev server.
 
-**Check:** you can see a `SELECT` with `WHERE`, `ORDER BY` and `OFFSET ... FETCH`.
+## Step A: create and run an Angular app
 
-**Then answer:**
-- Which line of your C# made each of those three parts?
-- Is the text `pu` inside the SQL itself? If not, what is there instead?
-- Why is that safer?
+**Goal:** see Angular's start page in your browser.
 
-## Next: item 21
+In a terminal, in the `LearningCSharp` folder:
 
-- A read-only endpoint using `FromSql` with a parameter.
+```
+ng new workout-web --defaults
+cd workout-web
+ng serve
+```
+
+- `ng` is the Angular command-line tool, like `dotnet` for .NET.
+- `ng new` creates the project. It takes a minute or so.
+- `ng serve` builds and runs it, like `dotnet run`.
+- `workout-web` is the app's name.
+
+**Check:** http://localhost:4200 shows "Hello, workout-web".
+
+Press Ctrl+C in the terminal to stop it.
+
+## Next: Step B
+
+- A short look at which files matter.

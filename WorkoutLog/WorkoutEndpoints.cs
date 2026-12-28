@@ -35,6 +35,12 @@ public static class WorkoutEndpoints
             var answ = await query.Select(a=>new WorkoutDto(a.Id, a.Date, a.Name, a.DurationMinutes, a.Notes)).ToListAsync();
              return TypedResults.Ok(answ);
            }).WithSummary("Get all Workouts").ProducesProblem(400);
+       workoutGroup.MapGet("/raw", async Task<Ok<List<WorkoutDto>>>(string? name, WorkoutLogDbContext dbContext) =>
+       {
+           IQueryable<Workout> query =  dbContext.Workouts.FromSql($"Select * from workouts where workouts.Name ={name}");
+           List<WorkoutDto>dtos = await query.Select(query=>new WorkoutDto(query.Id, query.Date, query.Name, query.DurationMinutes, query.Notes)).ToListAsync();
+            return TypedResults.Ok(dtos);
+       });
        workoutGroup.MapGet("/{id}", async Task<Results<Ok<WorkoutDto>, NotFound>>(WorkoutLogDbContext dbContext, int id, ILogger<Program>logger) =>
        {
            var workout = await dbContext.Workouts.FindAsync(id);

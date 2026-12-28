@@ -360,3 +360,9 @@ Authorization: Bearer {{benToken}}
 
 ### Item 20: filtered, sorted and paged (read the SQL in the console)
 GET {{WorkoutLog_HostAddress}}/workouts?name=pu&sortBy=date&page=1&pageSize=2
+
+### Item 21: a normal name, expect that workout (change the name to one you have)
+GET {{WorkoutLog_HostAddress}}/workouts/raw?name=push
+
+### Item 21: an injection attempt (' OR 1=1 --), expect []
+GET {{WorkoutLog_HostAddress}}/workouts/raw?name=%27%20OR%201%3D1%20--

@@ -27,12 +27,25 @@ dotnet run --project Practice      # build and run
 dotnet build Practice              # build only
 ```
 
-There is no test project yet.
+The current API is `WorkoutLog/` (.NET 10, minimal APIs, https://localhost:7014):
+
+```
+dotnet run --project WorkoutLog --launch-profile https
+dotnet test WorkoutLogTests
+```
+
+The user normally runs the API and tests from Visual Studio (`WorkoutLog/WorkoutLog.slnx`).
 
 ## Structure
 
-- `Practice/Program.cs` — the single file where all learning exercises currently live, using
-  top-level statement style (no `Main` method or class wrapper).
+- `Practice/Program.cs` — scratch file for small C# exercises, using top-level statement style
+  (no `Main` method or class wrapper).
+- `Api/`, `Api.Tests/` — the Stage B learning API (books and authors) and its tests.
+- `PocketBudget/` — Project 1, console app (finished).
+- `WorkoutLog/`, `WorkoutLogTests/` — Project 2, the Workout Log API and its tests (finished). It is
+  the backend for Stage C (Angular).
+- `workout-web/` — the Angular app, created in the first Stage C lesson.
+- The local folder must not have `#` in its name: it breaks Angular's dev server.
 - `prompt1.txt` — the user's original instruction describing how they want to be taught.
 
 `Practice/bin` and `Practice/obj` are build output and can be ignored/regenerated with `dotnet build`.

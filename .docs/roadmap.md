@@ -6,7 +6,7 @@ backend in C#, a SQL Server database through EF Core, and an Angular frontend.
 ✅ = done   🟡 = in progress   ⬜ = still to do
 
 Detailed notes for each finished topic are in `curriculum_progress.txt` (the source of truth).
-This file is the high-level view. *Last updated: 2026-12-27 (Stage B and the checkpoint are complete. Project 1 'Pocket Budget' console app is done (lessons 1–51). Now Project 2: a Workout Log API that tests lessons 52–80 (Parts A–E done, Part F item 19 done with 9 tests passing, items 20-21 left), then Stage C Angular with it as the backend).*
+This file is the high-level view. *Last updated: 2026-12-28 (Stage B and the checkpoint are complete. Project 1 'Pocket Budget' console app is done (lessons 1–51). Project 2, the Workout Log API, is done too (lessons 52–80, 9 tests passing). Now Stage C Angular with it as the backend, starting with setup).*
 
 ---
 
@@ -110,7 +110,7 @@ A separate stack (TypeScript, Node), so expect a short setup lesson first.
 
 | | Topic | Why it matters |
 |---|---|---|
-| ⬜ | **Git**: commits, branches, GitHub/Azure DevOps (this repo isn't under source control yet) | Non-negotiable for any real project |
+| ⬜ | **Git**: commits, branches, GitHub/Azure DevOps (this repo is already on GitHub) | Non-negotiable for any real project |
 | ⬜ | **Full-stack capstone**: one app (e.g. Books + Authors) built end to end with auth | Shows all three stages working together |
 | ⬜ | **Project structure**: solution with Api + test projects, maybe a separate data project | How real solutions are laid out |
 | ⬜ | **Deployment**: API to Azure App Service, Azure SQL, Angular build hosting | Getting it off your machine |
