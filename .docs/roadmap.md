@@ -6,7 +6,7 @@ backend in C#, a SQL Server database through EF Core, and an Angular frontend.
 ✅ = done   🟡 = in progress   ⬜ = still to do
 
 Detailed notes for each finished topic are in `curriculum_progress.txt` (the source of truth).
-This file is the high-level view. *Last updated: 2026-12-28 (Stage B and the checkpoint are complete. Project 1 'Pocket Budget' console app is done (lessons 1–51). Project 2, the Workout Log API, is done too (lessons 52–80, 9 tests passing). Now Stage C Angular with it as the backend, starting with setup).*
+This file is the high-level view. *Last updated: 2026-12-28 (Stage B and the checkpoint are complete. Project 1 'Pocket Budget' console app is done (lessons 1–51). Project 2, the Workout Log API, is done too (lessons 52–80, 9 tests passing). Now Assessment 2, Gear Hire (Part A in progress), then Stage C Angular).*
 
 ---
 
@@ -82,6 +82,12 @@ looking at the tables and SQL that EF generates, indexes, and when to drop down 
 | ✅ | Recap the 9 missed topics | Done Nov 17; list in `.docs/assessment/results.md` |
 | ✅ | Practical P1: Library fines (console) | Done Nov 18 |
 | ✅ | Practical P2: Book reviews (API + tests) | Done Nov 22; review notes in `.docs/assessment/results.md` |
+
+---
+
+## Assessment 2 before Stage C 🔄 (started Dec 28, on Part A)
+
+Build project covering lessons 1-80: `.docs/assessment/assessment-2.md`, scores in `results-2.md`.
 
 ---
 

@@ -1,28 +1,14 @@
-# Stage C: Angular, setup
+# Assessment 2: Gear Hire
 
-**Done:** Project 2 (Workout Log API), folder renamed.
+**Full brief:** `.docs/assessment/assessment-2.md`
 
-## Step A: create and run an Angular app
+## Now: Part A (items 1-7)
 
-**Goal:** see Angular's start page in your browser.
+- Done: `GearHire` app created. `GearItem`, `Bike` and `Tent` started.
+- Carry on with items 1-7 from the brief.
+- `gear.csv`: in Properties, set **Copy to Output Directory** to **Copy if newer**.
+- Tell Claude when it's done, or when you've been stuck for 15 minutes.
 
-In a terminal, in the `LearningCSharp` folder:
+## Next: Part B (items 8-14)
 
-```
-ng new workout-web --defaults
-cd workout-web
-ng serve
-```
-
-- `ng` is the Angular command-line tool, like `dotnet` for .NET.
-- `ng new` creates the project. It takes a minute or so.
-- `ng serve` builds and runs it, like `dotnet run`.
-- `workout-web` is the app's name.
-
-**Check:** http://localhost:4200 shows "Hello, workout-web".
-
-Press Ctrl+C in the terminal to stop it.
-
-## Next: Step B
-
-- A short look at which files matter.
+- Hiring, prices, receipts and reports.
