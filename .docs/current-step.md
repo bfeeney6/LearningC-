@@ -1,14 +1,6 @@
 # Stage C: Angular, setup
 
-**Done:** Project 2 (Workout Log API).
-
-## First: rename the folder
-
-1. Close Visual Studio, VS Code and Claude.
-2. In File Explorer, rename `LearningC#` to `LearningCSharp`.
-3. Open Claude in the new folder and type `/teach`.
-
-**Why:** the `#` breaks Angular's dev server.
+**Done:** Project 2 (Workout Log API), folder renamed.
 
 ## Step A: create and run an Angular app
 
