@@ -85,7 +85,7 @@ looking at the tables and SQL that EF generates, indexes, and when to drop down 
 
 ---
 
-## Assessment 2 before Stage C 🔄 (started Dec 28, on Part A)
+## Assessment 2 before Stage C 🟡 (started Dec 28, on Part A)
 
 Build project covering lessons 1-80: `.docs/assessment/assessment-2.md`, scores in `results-2.md`.
 
