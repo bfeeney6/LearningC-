@@ -40,6 +40,7 @@ Copy only these pieces. Write everything around them yourself.
 **Project:** new console app, `GearHire/`. One type per file, all in a namespace.
 
 **Data:** make a file `gear.csv`. The columns are type, name, daily rate, stock.
+The shop only has bikes and tents, so any other type is a bad line.
 Copy it exactly, including the spaces and the bad lines:
 
 ```

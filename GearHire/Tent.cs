@@ -1,8 +1,16 @@
+namespace GearHire;
+
 public class Tent : GearItem
 {
-    public int Deposit{get;set;} 
+    public double _deposit{get;set{_deposit=2*DailyRate;}} 
      public override string Describe()
     {
-        return "This is the tent ";
+        return $"Tent with deposit:{_deposit} [dry before return]";
+    }
+    public Tent( string name, double dailyRate, int stock)
+    {
+        Name=name;
+        DailyRate = dailyRate;
+        Stock=stock;
     }
 } 
