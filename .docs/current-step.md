@@ -1,25 +1,43 @@
 # Assessment 2: Gear Hire
 
 **Full brief:** `.docs/assessment/assessment-2.md`
+**Your hints:** `.docs/assessment/results-2.md`
 
-## Now: Part A (items 1-7)
+## Part A review (Dec 31)
 
-The project builds. These checks don't pass or haven't been tried yet.
+**Working:**
+- 3 lines load and 3 are skipped.
+- The `-5` line throws, gets caught, and the load carries on.
+- `GearItem` can't be created on its own.
 
-**First, items 1 and 2** (make a bike and a tent in `Program.cs`):
-- The ids are 1 and 2.
-- A bike has a deposit of 50. A tent at 18 a day has 36.
-- A rate of `-5` throws an `ArgumentException`.
+## Now: items 1 and 2
 
-**Then items 3 to 7:**
-- `gear.csv`: in Properties, set **Copy to Output Directory** to **Copy if newer**.
-- Option 1 prints `Loaded 3, skipped 3`. Now it's 0 and 6.
-- Option 1 lists the gear, exactly like the check in the brief.
-- `abc` and `99` show a message, then the menu again. Now `abc` closes the app.
-- Reread items 3, 4 and 5 and compare each bullet with your code.
+**Ids**
+- Goal: every new item gets the next number: 1, 2, 3...
+- Look at: `PocketBudget/Ids.cs`. Why is `_counter` `static`?
+- Hint: `Bike` and `Tent` both need an id. Which class do they share?
+- Hint: what runs once each time an object is made?
 
-Tell Claude when Part A is done, or when you've been stuck for 15 minutes.
+**Deposit**
+- Goal: bike is always 50. Tent is 2 x its daily rate.
+- Your `set` only runs when something assigns a deposit. Nothing does.
+- Hint: a deposit is worked out, not stored. Can a `get` do that alone?
+- Hint: `GearItem` should force every kind to have one, like `Describe()`.
+- Look at: `SignedAmount()` in `PocketBudget/Transaction.cs`.
 
-## Next: Part B (items 8-14)
+**Daily rate**
+- A rate of `0` is still accepted. Reread the brief's wording.
 
-- Hiring, prices, receipts and reports.
+**Check:** in `Program.cs`, make a bike at 25, then a tent at 18. Print them:
+- Ids 1 and 2.
+- Deposits 50 and 36.
+- A rate of `0` throws.
+
+## Next: items 3 to 7 (not passing yet)
+
+- **3:** the finished item doesn't come back to the caller.
+- **4:** the interface method doesn't give back the gear.
+- **4:** `gear.csv` is missing from the `GearHire` folder.
+- **5:** there's no `25.0.ToMoney()`.
+- **6:** `abc` closes the app. `99` shows no message.
+- **7:** option 1 prints no gear.

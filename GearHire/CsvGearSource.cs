@@ -22,6 +22,7 @@ public class CsvGearSource : IGearSource
         else{skipped++;}
     }
         Console.WriteLine($"{valid} valid lines and {skipped} skipped lines");
+        return;
     }
      public string stringToMoney(double money)
     {

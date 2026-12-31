@@ -1,7 +1,13 @@
+using System.Dynamic;
+
 namespace GearHire;
 public class Bike : GearItem
 {
-    public double _deposit{get;set{_deposit = DailyRate;}}
+    private double _deposit;
+    public double Deposit{
+        get{return _deposit;}
+        set{_deposit = DailyRate;}
+    }
     public override string Describe()
     {
         return $"This is the bike and the deposit is {_deposit}";
